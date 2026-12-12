@@ -292,6 +292,21 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
     <select id="sort"><option value="name">По названию</option><option value="rarity">По редкости</option></select>
   </div>
   <div class="filters" id="categories"><button class="filter active" data-category="all">Все предметы</button></div>
+  <div class="filters advanced-filters">
+    <select id="rarity" aria-label="Фильтр по редкости">
+      <option value="all">Любая редкость</option>
+      <option value="Контрабандное">Контрабандное</option>
+      <option value="Тайное">Тайное</option>
+      <option value="Засекреченное">Засекреченное</option>
+      <option value="Запрещённое">Запрещённое</option>
+      <option value="Армейское качество">Армейское качество</option>
+      <option value="Промышленное качество">Промышленное качество</option>
+      <option value="Ширпотреб">Ширпотреб</option>
+    </select>
+    <input id="priceMin" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена от, ₽" aria-label="Минимальная цена в рублях">
+    <input id="priceMax" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена до, ₽" aria-label="Максимальная цена в рублях">
+    <button class="filter" id="resetPrice" type="button">Сбросить цену</button>
+  </div>
   <div class="options">
     <label class="check"><input type="checkbox" id="stattrak"> Только StatTrak</label>
     <label class="check"><input type="checkbox" id="souvenir"> Только памятные</label>
@@ -688,17 +703,53 @@ function updateButtons(active){
   active.classList.add("active");
 }
 
-function updateCatalog(){
+let catalogFilterRequestId=0;
+
+async function updateCatalog(){
+  const requestId=++catalogFilterRequestId;
   const q=normalize(search.value);
+  const rarityFilter=document.getElementById("rarity").value;
+  const minPriceValue=document.getElementById("priceMin").value;
+  const maxPriceValue=document.getElementById("priceMax").value;
+  const hasPriceFilter=minPriceValue!==""||maxPriceValue!=="";
+  let rate=null;
+
+  if(hasPriceFilter){
+    statusBox.textContent="Подготавливаем фильтр по цене...";
+    try{
+      await Promise.all([loadSteamPricesData(),loadUsdRubRate()]);
+      rate=usdToRubRate;
+    }catch(error){
+      if(requestId!==catalogFilterRequestId)return;
+      statusBox.textContent="Не удалось загрузить цены для фильтра: "+(error.message||error);
+      return;
+    }
+  }
+
+  if(requestId!==catalogFilterRequestId)return;
+
+  const minPrice=minPriceValue===""?null:Number(minPriceValue);
+  const maxPrice=maxPriceValue===""?null:Number(maxPriceValue);
+
   filtered=skins.filter(s=>{
     const hay=[s.name,s.market_hash_name,s.weapon?.name,s.pattern?.name,s.category?.name,s.rarity?.name].join(" ").toLowerCase();
     if(q&&!hay.includes(q))return false;
     if(selectedCategory!=="all"&&s.category?.name!==selectedCategory)return false;
+    if(rarityFilter!=="all"&&s.rarity?.name!==rarityFilter)return false;
     if(stattrak.checked&&!s.stattrak)return false;
     if(souvenir.checked&&!s.souvenir)return false;
     if(wear.value!=="all"&&!(s.wears||[]).some(w=>w.name===wear.value))return false;
+
+    if(hasPriceFilter){
+      const priceUsd=getCatalogMinSteamPrice(s);
+      if(priceUsd===null)return false;
+      const priceRub=priceUsd*rate;
+      if(minPrice!==null&&priceRub<minPrice)return false;
+      if(maxPrice!==null&&priceRub>maxPrice)return false;
+    }
     return true;
   });
+
   if(sort.value==="name")filtered.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
   else filtered.sort((a,b)=>(a.rarity?.name||"").localeCompare(b.rarity?.name||"","ru"));
   visibleCount=40;
@@ -1369,6 +1420,14 @@ sort.addEventListener("change",updateCatalog);
 wear.addEventListener("change",updateCatalog);
 stattrak.addEventListener("change",updateCatalog);
 souvenir.addEventListener("change",updateCatalog);
+document.getElementById("rarity").addEventListener("change",updateCatalog);
+document.getElementById("priceMin").addEventListener("input",updateCatalog);
+document.getElementById("priceMax").addEventListener("input",updateCatalog);
+document.getElementById("resetPrice").addEventListener("click",()=>{
+  document.getElementById("priceMin").value="";
+  document.getElementById("priceMax").value="";
+  updateCatalog();
+});
 categories.querySelector('[data-category="all"]').addEventListener("click",e=>{
   selectedCategory="all";
   updateButtons(e.target);
