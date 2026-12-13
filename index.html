@@ -285,6 +285,31 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   border-color:#f5822a;
 }
 </style>
+<style>
+.bottom-market-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:#101010f2;border-top:1px solid #49301e;
+  box-shadow:0 -8px 24px #0009;backdrop-filter:blur(12px)
+}
+.bottom-nav-item{
+  min-width:0;padding:13px 6px;border:1px solid #39302a;border-radius:9px;
+  background:#191919;color:#ddd;font-size:13px;font-weight:700;white-space:nowrap
+}
+.bottom-nav-item.active,.bottom-nav-item:hover{
+  background:#ff7900;border-color:#ff7900;color:#111
+}
+.bottom-nav-notice{
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:51;width:max-content;max-width:90vw;
+  padding:12px 16px;border:1px solid #ff7900;border-radius:9px;
+  background:#171717;color:#fff;font-size:13px;text-align:center;box-shadow:0 8px 24px #000b
+}
+.bottom-nav-notice[hidden]{display:none}
+body{padding-bottom:84px}
+@media(max-width:420px){.bottom-nav-item{font-size:12px;padding:12px 3px}}
+</style>
 </head>
 <body>
 <section class="hero-banner">
@@ -543,6 +568,12 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
     <div id="offers"></div>
   </div>
 </div>
+<nav class="bottom-market-nav" aria-label="Основная навигация">
+  <button type="button" class="bottom-nav-item active" id="bottomBuy">Купить скины</button>
+  <button type="button" class="bottom-nav-item" id="bottomSell">Продать скины</button>
+  <button type="button" class="bottom-nav-item" id="bottomProfile">Профиль</button>
+</nav>
+<div class="bottom-nav-notice" id="bottomNavNotice" role="status" aria-live="polite" hidden></div>
 <footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer><script>
 "use strict";
 
@@ -2435,6 +2466,24 @@ categories.querySelector('[data-category="all"]').addEventListener("click",e=>{
   updateCatalog();
 });
 more.addEventListener("click",()=>{visibleCount+=40;render()});
+
+
+const bottomBuy=document.getElementById("bottomBuy");
+const bottomSell=document.getElementById("bottomSell");
+const bottomProfile=document.getElementById("bottomProfile");
+const bottomNavNotice=document.getElementById("bottomNavNotice");
+function showBottomNavNotice(message){
+  bottomNavNotice.textContent=message;
+  bottomNavNotice.hidden=false;
+  clearTimeout(bottomNavNotice._hideTimer);
+  bottomNavNotice._hideTimer=setTimeout(()=>{bottomNavNotice.hidden=true;},2200);
+}
+bottomBuy.addEventListener("click",()=>{
+  document.getElementById("catalog").scrollIntoView({behavior:"smooth",block:"start"});
+  bottomNavNotice.hidden=true;
+});
+bottomSell.addEventListener("click",()=>showBottomNavNotice("Раздел «Продать скины» пока в разработке."));
+bottomProfile.addEventListener("click",()=>showBottomNavNotice("Профиль пока в разработке."));
 
 loadSkins();
 </script>
