@@ -1357,6 +1357,39 @@ document.querySelectorAll(".period").forEach(button=>{
   });
 });
 
+document.querySelectorAll(".currency-btn").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const nextCurrency=button.dataset.currency;
+    if(nextCurrency!=="RUB"&&nextCurrency!=="USD")return;
+
+    if(nextCurrency==="RUB"){
+      try{
+        await loadUsdRubRate();
+      }catch(error){
+        historyStatus.textContent="Не удалось переключить валюту: "+(error.message||error);
+        return;
+      }
+    }
+
+    historyCurrency=nextCurrency;
+
+    document.querySelectorAll(".currency-btn").forEach(b=>{
+      b.classList.toggle("active",b.dataset.currency===historyCurrency);
+    });
+
+    updateHistoryCurrencyLabel();
+
+    if(currentHistoryPoints.length){
+      drawHistory(currentHistoryPoints);
+      updateHistorySummary(currentHistoryPoints);
+    }
+
+    if(currentSkin){
+      loadSteamPrice(currentSkin);
+    }
+  });
+});
+
 
 async function loadSkins(){
   try{
