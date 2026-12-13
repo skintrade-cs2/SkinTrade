@@ -298,7 +298,25 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   </div>
   <section class="hero-placeholder" id="settingsPanel" aria-label="Настройки" hidden>
     <h3>Настройки</h3>
-    <p>Раздел пока в разработке.</p>
+    <label class="language-setting" for="languageSelect">Язык интерфейса</label>
+    <select id="languageSelect" aria-label="Язык интерфейса">
+      <option value="ru">Русский</option>
+      <option value="be">Беларуская</option>
+      <option value="kk">Қазақша</option>
+      <option value="uz">O‘zbekcha</option>
+      <option value="ky">Кыргызча</option>
+      <option value="tg">Тоҷикӣ</option>
+      <option value="hy">Հայերեն</option>
+      <option value="az">Azərbaycanca</option>
+      <option value="tk">Türkmençe</option>
+      <option value="ro">Română (Молдова)</option>
+      <option value="en">English</option>
+      <option value="zh">简体中文</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="pt">Português</option>
+    </select>
   </section>
   <section class="hero-placeholder" id="menuPanel" aria-label="Меню" hidden>
     <h3>Меню</h3>
@@ -379,6 +397,9 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   color: #bbb;
   font-size: 13px;
 }
+.language-setting{display:block;margin:4px 0 8px;color:#bbb;font-size:13px}
+#languageSelect{display:block;width:100%;max-width:none;padding:11px;background:#171717;border:1px solid #49301e;border-radius:8px;color:#fff;font-size:14px}
+
 @media(max-width:650px) {
   .hero-actions { top: 10px; right: 4%; gap: 8px; }
   .hero-icon-button { width: 37px; height: 37px; font-size: 22px; }
@@ -506,7 +527,616 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
 <footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer><script>
 "use strict";
 
-const settingsToggle=document.getElementById("settingsToggle");
+const languageSelect=document.getElementById("languageSelect");
+const i18nKeys=[
+"Настройки","Меню","Язык интерфейса","Раздел пока в разработке.","Каталог скинов",
+"Оружие, ножи, перчатки и другие предметы CS2","Поиск: P90, AK-47, Азимов...",
+"Любая редкость","Любой износ","Все предметы","Обычный","Памятный","Цена от, ₽","Цена до, ₽",
+"Сбросить цену","Загружаем каталог CS2...","Показать ещё","О SkinTrade",
+"SkinTrade — независимый проект сообщества CS2. Каталог использует открытую базу данных предметов. Представленные ниже тестовые объявления не являются реальными предложениями продавцов.",
+"Закрыть ✕","Доступные варианты износа","Особые варианты","Float","Тип","Редкость","Износ","Вариант",
+"Нет данных","Цена Steam","Загружаем цену...","Получаем данные из GitHub",
+"Не удалось определить название предмета","Для этого варианта нет цены Steam",
+"История цены Steam","Исторические данные, RUB","7 дней","30 дней","90 дней","1 год",
+"Нажми на график, чтобы увидеть цену и дату","Выбери скин, чтобы загрузить историю цены.",
+"Предложения продавцов","Демонстрационные предложения — покупка пока не производится",
+"Купить","Данные отсутствуют","Название не указано","Редкость не указана","Без названия",
+"Загрузка цены...","Цена временно недоступна","Нет цены Steam","Ошибка загрузки цены",
+"Подготавливаем фильтр по цене...","Не удалось загрузить цены для фильтра: ",
+"Найдено предметов: ","От ","Износ: "," · Float: ",
+"Это демонстрационное объявление. Реальная покупка пока не подключена.",
+"Последняя цена: ","Изменение: ","Точек: ","Исторические цены Steam · RUB · Курс обновляется ежедневно",
+"Не удалось получить курс RUB","Исторические цены Steam · USD",
+"Загружаем историю цен Steam...","Не удалось определить английское название Steam.",
+"Запрошенный Steam market_hash_name: ","История для этого предмета пока не найдена.",
+"За выбранный период пока нет сохранённых точек."," · Предмет отсутствует в history.json",
+"Не удалось получить курс валют","Некорректный курс USD/RUB",
+"Не удалось загрузить историю цен.","ТОЧНАЯ ОШИБКА: ",
+"Источник: GitHub · Steam · История ежедневных цен.","Название: "," · Точек: "," · Период: ",
+"Steam · Обновлено: ","время неизвестно","Для этого варианта нет цены Steam",
+"Повторить загрузку","Контрабандное","Тайное","Засекреченное","Запрещённое",
+"Армейское качество","Промышленное качество","Ширпотреб","Прямо с завода",
+"Немного поношенное","После полевых испытаний","Поношенное","Закалённое в боях",
+"Пистолеты","Винтовки","Ножи","Перчатки","Пулемёты","Дробовики","Пистолеты-пулемёты",
+"Наклейки","Контейнеры","Агенты","Музыкальные наборы","Нашивки","Граффити","Ключи","Прочее",
+"Минимальная цена в рублях","Максимальная цена в рублях"
+];
+const i18n={
+be:[
+"Налады","Меню","Мова інтэрфейсу","Раздзел пакуль у распрацоўцы.","Каталог скінаў",
+"Зброя, нажы, пальчаткі і іншыя прадметы CS2","Пошук: P90, AK-47, Азімаў...",
+"Любая рэдкасць","Любы знос","Усе прадметы","Звычайны","Памятны","Цана ад, ₽","Цана да, ₽",
+"Скінуць цану","Загрузка каталога CS2...","Паказаць яшчэ","Пра SkinTrade",
+"SkinTrade — незалежны праект супольнасці CS2. Каталог выкарыстоўвае адкрытую базу даных прадметаў. Прадстаўленыя ніжэй тэставыя аб'явы не з'яўляюцца рэальнымі прапановамі прадаўцоў.",
+"Закрыць ✕","Даступныя варыянты зносу","Асаблівыя варыянты","Float","Тып","Рэдкасць","Знос","Варыянт",
+"Няма даных","Цана Steam","Загрузка цаны...","Атрымліваем даныя з GitHub",
+"Не ўдалося вызначыць назву прадмета","Для гэтага варыянту няма цаны Steam",
+"Гісторыя цаны Steam","Гістарычныя даныя, RUB","7 дзён","30 дзён","90 дзён","1 год",
+"Націсніце на графік, каб убачыць цану і дату","Выберыце скін, каб загрузіць гісторыю цаны.",
+"Прапановы прадаўцоў","Дэманстрацыйныя прапановы — купля пакуль недаступная",
+"Купіць","Даныя адсутнічаюць","Назва не пазначана","Рэдкасць не пазначана","Без назвы",
+"Загрузка цаны...","Цана часова недаступная","Няма цаны Steam","Памылка загрузкі цаны",
+"Падрыхтоўка фільтра па цане...","Не ўдалося загрузіць цэны для фільтра: ",
+"Знойдзена прадметаў: ","Ад ","Знос: "," · Float: ",
+"Гэта дэманстрацыйная аб'ява. Рэальная купля пакуль не падключана.",
+"Апошняя цана: ","Змяненне: ","Кропак: ","Гістарычныя цэны Steam · RUB · Курс абнаўляецца штодня",
+"Не ўдалося атрымаць курс RUB","Гістарычныя цэны Steam · USD",
+"Загрузка гісторыі цэн Steam...","Не ўдалося вызначыць англійскую назву Steam.",
+"Запытаны Steam market_hash_name: ","Гісторыя для гэтага прадмета пакуль не знойдзена.",
+"За выбраны перыяд пакуль няма захаваных кропак."," · Прадмет адсутнічае ў history.json",
+"Не ўдалося атрымаць курс валют","Некарэктны курс USD/RUB",
+"Не ўдалося загрузіць гісторыю цэн.","ДАКЛАДНАЯ ПАМЫЛКА: ",
+"Крыніца: GitHub · Steam · Штодзённая гісторыя цэн.","Назва: "," · Кропак: "," · Перыяд: ",
+"Steam · Абноўлена: ","час невядомы","Для гэтага варыянту няма цаны Steam",
+"Паўтарыць загрузку","Кантрабандны","Таемны","Засакрэчаны","Забаронены",
+"Армейская якасць","Прамысловая якасць","Шырспажыў","Зусім новы",
+"Злёгку паношаны","Пасля палявых выпрабаванняў","Паношаны","Загартаваны ў баях",
+"Пісталеты","Вінтоўкі","Нажы","Пальчаткі","Кулямёты","Драбавікі","Пісталеты-кулямёты",
+"Налепкі","Кантэйнеры","Агенты","Музычныя наборы","Нашыўкі","Графіці","Ключы","Іншае",
+"Мінімальная цана ў рублях","Максімальная цана ў рублях"
+],
+kk:[
+"Баптаулар","Мәзір","Интерфейс тілі","Бұл бөлім әзірлену үстінде.","Скиндер каталогы",
+"Қару-жарақ, пышақтар, қолғаптар және CS2 заттары","Іздеу: P90, AK-47, Азимов...",
+"Кез келген сиректік","Кез келген тозу","Барлық заттар","Қалыпты","Естелік","Бағасы, бастап ₽","Бағасы, дейін ₽",
+"Бағаны тазарту","CS2 каталогы жүктелуде...","Тағы көрсету","SkinTrade туралы",
+"SkinTrade — CS2 қауымдастығының тәуелсіз жобасы. Каталогта заттардың ашық дерекқоры қолданылады. Төмендегі сынақ хабарландырулары сатушылардың нақты ұсыныстары емес.",
+"Жабу ✕","Қолжетімді тозу нұсқалары","Арнайы нұсқалар","Float","Түрі","Сиректік","Тозу","Нұсқа",
+"Дерек жоқ","Steam бағасы","Баға жүктелуде...","GitHub деректері алынуда",
+"Заттың атауын анықтау мүмкін болмады","Бұл нұсқаға Steam бағасы жоқ",
+"Steam бағасының тарихы","Тарихи деректер, RUB","7 күн","30 күн","90 күн","1 жыл",
+"Баға мен күнді көру үшін графикті басыңыз","Баға тарихын жүктеу үшін скин таңдаңыз.",
+"Сатушылар ұсыныстары","Демо ұсыныстар — сатып алу әзірге қолжетімсіз",
+"Сатып алу","Деректер жоқ","Атауы көрсетілмеген","Сиректігі көрсетілмеген","Атаусыз",
+"Баға жүктелуде...","Баға уақытша қолжетімсіз","Steam бағасы жоқ","Бағаны жүктеу қатесі",
+"Баға сүзгісі дайындалуда...","Сүзгіге арналған бағаларды жүктеу мүмкін болмады: ",
+"Табылған заттар: ","Бастап ","Тозуы: "," · Float: ",
+"Бұл демонстрациялық хабарландыру. Нақты сатып алу әлі қосылмаған.",
+"Соңғы баға: ","Өзгеріс: ","Нүктелер: ","Steam тарихи бағалары · RUB · Курс күн сайын жаңартылады",
+"RUB бағамын алу мүмкін болмады","Steam тарихи бағалары · USD",
+"Steam бағаларының тарихы жүктелуде...","Steam ағылшынша атауын анықтау мүмкін болмады.",
+"Сұралған Steam market_hash_name: ","Бұл заттың тарихы әлі табылған жоқ.",
+"Таңдалған кезеңде сақталған нүктелер жоқ."," · Зат history.json файлында жоқ",
+"Валюта бағамын алу мүмкін болмады","USD/RUB бағамы қате",
+"Баға тарихын жүктеу мүмкін болмады.","НАҚТЫ ҚАТЕ: ",
+"Дереккөз: GitHub · Steam · Күнделікті баға тарихы.","Атауы: "," · Нүктелер: "," · Кезең: ",
+"Steam · Жаңартылды: ","уақыты белгісіз","Бұл нұсқаға Steam бағасы жоқ",
+"Қайта жүктеу","Контрабандалық","Құпия","Жасырын","Тыйым салынған",
+"Әскери сапа","Өнеркәсіптік сапа","Жаппай тұтыну","Зауыттан жаңа",
+"Аздап тозған","Далалық сынақтан өткен","Тозған","Шайқаста шыңдалған",
+"Пистолеттер","Мылтықтар","Пышақтар","Қолғаптар","Пулеметтер","Аңшылық мылтықтар","Автоматтар",
+"Жапсырмалар","Контейнерлер","Агенттер","Музыкалық жинақтар","Жамаулар","Граффити","Кілттер","Басқа",
+"Рубльмен ең төменгі баға","Рубльмен ең жоғарғы баға"
+],
+uz:[
+"Sozlamalar","Menyu","Interfeys tili","Bo‘lim hozir ishlab chiqilmoqda.","Skinlar katalogi",
+"Qurollar, pichoqlar, qo‘lqoplar va boshqa CS2 buyumlari","Qidiruv: P90, AK-47, Asiimov...",
+"Istalgan noyoblik","Istalgan eskirish","Barcha buyumlar","Oddiy","Suvenir","Narxi dan, ₽","Narxi gacha, ₽",
+"Narxni tozalash","CS2 katalogi yuklanmoqda...","Yana ko‘rsatish","SkinTrade haqida",
+"SkinTrade — CS2 hamjamiyatining mustaqil loyihasi. Katalog buyumlarning ochiq ma’lumotlar bazasidan foydalanadi. Quyidagi sinov e’lonlari sotuvchilarning haqiqiy takliflari emas.",
+"Yopish ✕","Mavjud eskirish holatlari","Maxsus variantlar","Float","Turi","Noyoblik","Eskirish","Variant",
+"Ma’lumot yo‘q","Steam narxi","Narx yuklanmoqda...","GitHub ma’lumotlari olinmoqda",
+"Buyum nomini aniqlab bo‘lmadi","Bu variant uchun Steam narxi mavjud emas",
+"Steam narxi tarixi","Tarixiy ma’lumotlar, RUB","7 kun","30 kun","90 kun","1 yil",
+"Narx va sanani ko‘rish uchun grafikni bosing","Narx tarixini yuklash uchun skin tanlang.",
+"Sotuvchilar takliflari","Demo takliflar — xarid hozircha mavjud emas",
+"Sotib olish","Ma’lumotlar yo‘q","Nomi ko‘rsatilmagan","Noyobligi ko‘rsatilmagan","Nomsiz",
+"Narx yuklanmoqda...","Narx vaqtincha mavjud emas","Steam narxi yo‘q","Narxni yuklash xatosi",
+"Narx filtri tayyorlanmoqda...","Filtr uchun narxlarni yuklab bo‘lmadi: ",
+"Topilgan buyumlar: ","Dan ","Eskirish: "," · Float: ",
+"Bu namoyish e’loni. Haqiqiy xarid hali ulanmagan.",
+"Oxirgi narx: ","O‘zgarish: ","Nuqtalar: ","Steam tarixiy narxlari · RUB · Kurs har kuni yangilanadi",
+"RUB kursini olib bo‘lmadi","Steam tarixiy narxlari · USD",
+"Steam narxlari tarixi yuklanmoqda...","Steam inglizcha nomini aniqlab bo‘lmadi.",
+"So‘ralgan Steam market_hash_name: ","Bu buyum uchun tarix hali topilmadi.",
+"Tanlangan davr uchun saqlangan nuqtalar yo‘q."," · Buyum history.json faylida yo‘q",
+"Valyuta kursini olib bo‘lmadi","USD/RUB kursi noto‘g‘ri",
+"Narx tarixini yuklab bo‘lmadi.","ANIQ XATO: ",
+"Manba: GitHub · Steam · Kunlik narxlar tarixi.","Nomi: "," · Nuqtalar: "," · Davr: ",
+"Steam · Yangilandi: ","vaqt noma’lum","Bu variant uchun Steam narxi mavjud emas",
+"Qayta yuklash","Kontrabanda","Maxfiy","Yashirin","Taqiqlangan",
+"Harbiy sifat","Sanoat sifati","Ommaviy iste’mol","Yangi",
+"Biroz eskirgan","Dala sinovidan o‘tgan","Eskirgan","Jangda chiniqqan",
+"To‘pponchalar","Miltiqlar","Pichoqlar","Qo‘lqoplar","Pulemyotlar","Shotganlar","Avtomatlar",
+"Stikerlar","Konteynerlar","Agentlar","Musiqa to‘plamlari","Nishonlar","Graffiti","Kalitlar","Boshqa",
+"Rubl bo‘yicha eng kam narx","Rubl bo‘yicha eng yuqori narx"
+],
+ky:[
+"Жөндөөлөр","Меню","Интерфейс тили","Бул бөлүм иштелип жатат.","Скиндер каталогу",
+"Куралдар, бычактар, кол каптар жана башка CS2 буюмдары","Издөө: P90, AK-47, Азимов...",
+"Каалаган сейректик","Каалаган эскирүү","Бардык буюмдар","Кадимки","Эстелик","Баасы, баштап ₽","Баасы, чейин ₽",
+"Бааны тазалоо","CS2 каталогу жүктөлүүдө...","Дагы көрсөтүү","SkinTrade жөнүндө",
+"SkinTrade — CS2 коомчулугунун көз карандысыз долбоору. Каталог буюмдардын ачык маалымат базасын колдонот. Төмөндөгү сыноо жарыялары сатуучулардын чыныгы сунуштары эмес.",
+"Жабуу ✕","Жеткиликтүү эскирүү түрлөрү","Өзгөчө варианттар","Float","Түрү","Сейректик","Эскирүү","Вариант",
+"Маалымат жок","Steam баасы","Баа жүктөлүүдө...","GitHub маалыматтары алынууда",
+"Буюмдун атын аныктоо мүмкүн болгон жок","Бул вариант үчүн Steam баасы жок",
+"Steam баасынын тарыхы","Тарыхый маалыматтар, RUB","7 күн","30 күн","90 күн","1 жыл",
+"Бааны жана датаны көрүү үчүн графикти басыңыз","Баа тарыхын жүктөө үчүн скин тандаңыз.",
+"Сатуучулардын сунуштары","Демо сунуштар — сатып алуу азырынча жеткиликтүү эмес",
+"Сатып алуу","Маалымат жок","Аты көрсөтүлгөн эмес","Сейректиги көрсөтүлгөн эмес","Аты жок",
+"Баа жүктөлүүдө...","Баасы убактылуу жеткиликсиз","Steam баасы жок","Бааны жүктөө катасы",
+"Баа чыпкасы даярдалууда...","Чыпка үчүн бааларды жүктөө мүмкүн болгон жок: ",
+"Табылган буюмдар: ","Баштап ","Эскирүү: "," · Float: ",
+"Бул демонстрациялык жарыя. Чыныгы сатып алуу азырынча кошулган эмес.",
+"Акыркы баа: ","Өзгөрүү: ","Чекиттер: ","Steam тарыхый баалары · RUB · Курс күн сайын жаңыланат",
+"RUB курсун алуу мүмкүн болгон жок","Steam тарыхый баалары · USD",
+"Steam бааларынын тарыхы жүктөлүүдө...","Steam англисче аталышын аныктоо мүмкүн болгон жок.",
+"Суралган Steam market_hash_name: ","Бул буюмдун тарыхы азырынча табылган жок.",
+"Тандалган мезгилде сакталган чекиттер жок."," · Буюм history.json файлында жок",
+"Валюта курсун алуу мүмкүн болгон жок","USD/RUB курсу туура эмес",
+"Баа тарыхын жүктөө мүмкүн болгон жок.","ТАК КАТА: ",
+"Булак: GitHub · Steam · Күнүмдүк баа тарыхы.","Аты: "," · Чекиттер: "," · Мезгил: ",
+"Steam · Жаңыртылды: ","убакыт белгисиз","Бул вариант үчүн Steam баасы жок",
+"Кайра жүктөө","Контрабандалык","Жашыруун","Жашыруун сыр","Тыюу салынган",
+"Аскердик сапат","Өнөр жай сапаты","Кеңири керектөө","Жаңы",
+"Бир аз эскирген","Талаа сыноосунан өткөн","Эскирген","Согушта бышкан",
+"Тапанчалар","Мылтыктар","Бычактар","Кол каптар","Пулемёттор","Мылтыктар","Автоматтар",
+"Чаптамалар","Контейнерлер","Агенттер","Музыкалык топтомдор","Жамаачылар","Граффити","Ачкычтар","Башка",
+"Рубль менен эң төмөнкү баа","Рубль менен эң жогорку баа"
+],
+tg:[
+"Танзимот","Меню","Забони интерфейс","Ин бахш ҳоло дар ҳоли таҳия аст.","Каталоги скинҳо",
+"Силоҳ, кордҳо, дастпӯшакҳо ва дигар ашёи CS2","Ҷустуҷӯ: P90, AK-47, Азимов...",
+"Ҳар гуна камёбӣ","Ҳар гуна фарсудагӣ","Ҳамаи ашё","Оддӣ","Ёдгорӣ","Нарх аз, ₽","Нарх то, ₽",
+"Тоза кардани нарх","Каталоги CS2 бор шуда истодааст...","Бештар нишон додан","Дар бораи SkinTrade",
+"SkinTrade — лоиҳаи мустақили ҷомеаи CS2. Каталог аз пойгоҳи кушодаи маълумоти ашё истифода мебарад. Эълонҳои санҷишии зер пешниҳодҳои воқеии фурӯшандагон нестанд.",
+"Пӯшидан ✕","Навъҳои дастрасии фарсудагӣ","Вариантҳои махсус","Float","Навъ","Камёбӣ","Фарсудагӣ","Вариант",
+"Маълумот нест","Нархи Steam","Нарх бор шуда истодааст...","Маълумот аз GitHub гирифта мешавад",
+"Номи ашёро муайян кардан имкон нашуд","Барои ин вариант нархи Steam нест",
+"Таърихи нархи Steam","Маълумоти таърихӣ, RUB","7 рӯз","30 рӯз","90 рӯз","1 сол",
+"Барои дидани нарх ва сана ба график пахш кунед","Барои бор кардани таърихи нарх скинро интихоб кунед.",
+"Пешниҳодҳои фурӯшандагон","Пешниҳодҳои намоишӣ — харид ҳоло дастрас нест",
+"Харидан","Маълумот нест","Ном нишон дода нашудааст","Камёбӣ нишон дода нашудааст","Беном",
+"Нарх бор шуда истодааст...","Нарх муваққатан дастрас нест","Нархи Steam нест","Хатои боркунии нарх",
+"Филтри нарх омода мешавад...","Нархи филтрро бор кардан имкон нашуд: ",
+"Ашёи ёфтшуда: ","Аз ","Фарсудагӣ: "," · Float: ",
+"Ин эълони намоишӣ аст. Хариди воқеӣ ҳоло пайваст нашудааст.",
+"Нархи охирин: ","Тағйирот: ","Нуқтаҳо: ","Нархҳои таърихии Steam · RUB · Қурб ҳар рӯз нав мешавад",
+"Қурби RUB гирифта нашуд","Нархҳои таърихии Steam · USD",
+"Таърихи нархҳои Steam бор шуда истодааст...","Номи англисии Steam муайян нашуд.",
+"Steam market_hash_name-и дархостшуда: ","Таърихи ин ашё ҳоло ёфт нашудааст.",
+"Дар давраи интихобшуда нуқтаҳои сабтшуда нестанд."," · Ашё дар history.json мавҷуд нест",
+"Қурби асъор гирифта нашуд","Қурби USD/RUB нодуруст аст",
+"Таърихи нарх бор карда нашуд.","ХАТОИ ДАҚИҚ: ",
+"Манбаъ: GitHub · Steam · Таърихи ҳаррӯзаи нархҳо.","Ном: "," · Нуқтаҳо: "," · Давра: ",
+"Steam · Навсозӣ: ","вақт номаълум","Барои ин вариант нархи Steam нест",
+"Аз нав бор кардан","Қочоқӣ","Махфӣ","Пинҳонӣ","Манъшуда",
+"Сифати ҳарбӣ","Сифати саноатӣ","Молҳои истеъмолӣ","Нав аз корхона",
+"Каме фарсуда","Пас аз озмоиши саҳроӣ","Фарсуда","Обутобёфта дар ҷанг",
+"Туфангчаҳо","Туфангҳо","Кордҳо","Дастпӯшакҳо","Пулемётҳо","Туфангҳои шикорӣ","Автоматҳо",
+"Часпонҳо","Контейнерҳо","Агентҳо","Маҷмӯаҳои мусиқӣ","Нишонҳо","Граффити","Калидҳо","Дигар",
+"Нархи ҳадди ақал бо рубл","Нархи ҳадди аксар бо рубл"
+],
+hy:[
+"Կարգավորումներ","Մենյու","Ինտերֆեյսի լեզուն","Բաժինը դեռ մշակման փուլում է։","Սքինների կատալոգ",
+"Զենքեր, դանակներ, ձեռնոցներ և CS2-ի այլ իրեր","Որոնում՝ P90, AK-47, Asiimov...",
+"Ցանկացած հազվադեպություն","Ցանկացած մաշվածություն","Բոլոր իրերը","Սովորական","Հուշանվերային","Գինը՝ սկսած, ₽","Գինը՝ մինչև, ₽",
+"Մաքրել գինը","Բեռնվում է CS2-ի կատալոգը...","Ցույց տալ ավելին","SkinTrade-ի մասին",
+"SkinTrade-ը CS2 համայնքի անկախ նախագիծ է։ Կատալոգն օգտագործում է իրերի բաց տվյալների բազան։ Ստորև ներկայացված փորձնական հայտարարությունները վաճառողների իրական առաջարկներ չեն։",
+"Փակել ✕","Մաշվածության հասանելի տարբերակներ","Հատուկ տարբերակներ","Float","Տեսակ","Հազվադեպություն","Մաշվածություն","Տարբերակ",
+"Տվյալներ չկան","Steam-ի գինը","Գինը բեռնվում է...","Ստացվում են տվյալները GitHub-ից",
+"Չհաջողվեց որոշել իրի անվանումը","Այս տարբերակի համար Steam-ի գին չկա",
+"Steam-ի գների պատմություն","Պատմական տվյալներ, RUB","7 օր","30 օր","90 օր","1 տարի",
+"Սեղմեք գրաֆիկին՝ գինն ու ամսաթիվը տեսնելու համար","Գների պատմությունը բեռնելու համար ընտրեք սքին։",
+"Վաճառողների առաջարկներ","Ցուցադրական առաջարկներ — գնումը դեռ հասանելի չէ",
+"Գնել","Տվյալներ չկան","Անվանումը նշված չէ","Հազվադեպությունը նշված չէ","Անանուն",
+"Գինը բեռնվում է...","Գինը ժամանակավորապես անհասանելի է","Steam-ի գին չկա","Գնի բեռնման սխալ",
+"Պատրաստվում է գնի զտիչը...","Չհաջողվեց բեռնել զտիչի գները՝ ",
+"Գտնված իրեր՝ ","Սկսած ","Մաշվածություն՝ "," · Float: ",
+"Սա ցուցադրական հայտարարություն է։ Իրական գնումը դեռ միացված չէ։",
+"Վերջին գինը՝ ","Փոփոխություն՝ ","Կետեր՝ ","Steam-ի պատմական գներ · RUB · Փոխարժեքը թարմացվում է ամեն օր",
+"Չհաջողվեց ստանալ RUB փոխարժեքը","Steam-ի պատմական գներ · USD",
+"Բեռնվում է Steam-ի գների պատմությունը...","Չհաջողվեց որոշել Steam-ի անգլերեն անվանումը։",
+"Հարցված Steam market_hash_name՝ ","Այս իրի պատմությունը դեռ չի գտնվել։",
+"Ընտրված ժամանակահատվածում պահպանված կետեր չկան։"," · Իրերը բացակայում են history.json-ում",
+"Չհաջողվեց ստանալ արժույթի փոխարժեքը","USD/RUB փոխարժեքը սխալ է",
+"Չհաջողվեց բեռնել գների պատմությունը։","ՃՇԳՐԻՏ ՍԽԱԼ՝ ",
+"Աղբյուր՝ GitHub · Steam · Գների օրական պատմություն։","Անվանում՝ "," · Կետեր՝ "," · Ժամանակահատված՝ ",
+"Steam · Թարմացվել է՝ ","ժամն անհայտ է","Այս տարբերակի համար Steam-ի գին չկա",
+"Կրկին բեռնել","Մաքսանենգ","Գաղտնի","Դասակարգված","Արգելված",
+"Ռազմական որակ","Արդյունաբերական որակ","Սպառողական ապրանք","Նոր գործարանից",
+"Թեթև մաշված","Դաշտային փորձարկում անցած","Մաշված","Մարտերում կոփված",
+"Ատրճանակներ","Հրացաններ","Դանակներ","Ձեռնոցներ","Գնդացիրներ","Որսորդական հրացաններ","Ավտոմատներ",
+"Կպչուն պիտակներ","Բեռնարկղեր","Գործակալներ","Երաժշտական հավաքածուներ","Կրծքանշաններ","Գրաֆիտի","Բանալիներ","Այլ",
+"Նվազագույն գինը ռուբլով","Առավելագույն գինը ռուբլով"
+],
+az:[
+"Parametrlər","Menyu","İnterfeys dili","Bu bölmə hazırlanma mərhələsindədir.","Skin kataloqu",
+"Silahlar, bıçaqlar, əlcəklər və digər CS2 əşyaları","Axtarış: P90, AK-47, Asiimov...",
+"İstənilən nadirlik","İstənilən aşınma","Bütün əşyalar","Adi","Xatirə","Qiymət, minimum ₽","Qiymət, maksimum ₽",
+"Qiyməti sıfırla","CS2 kataloqu yüklənir...","Daha çox göstər","SkinTrade haqqında",
+"SkinTrade — CS2 icmasının müstəqil layihəsidir. Kataloq əşyaların açıq məlumat bazasından istifadə edir. Aşağıdakı sınaq elanları satıcıların real təklifləri deyil.",
+"Bağla ✕","Mövcud aşınma variantları","Xüsusi variantlar","Float","Növ","Nadirlik","Aşınma","Variant",
+"Məlumat yoxdur","Steam qiyməti","Qiymət yüklənir...","GitHub məlumatları alınır",
+"Əşyanın adını müəyyən etmək mümkün olmadı","Bu variant üçün Steam qiyməti yoxdur",
+"Steam qiymət tarixçəsi","Tarixi məlumatlar, RUB","7 gün","30 gün","90 gün","1 il",
+"Qiyməti və tarixi görmək üçün qrafikə klikləyin","Qiymət tarixçəsini yükləmək üçün skin seçin.",
+"Satıcı təklifləri","Demo təkliflər — alış hələ aktiv deyil",
+"Al","Məlumat yoxdur","Ad göstərilməyib","Nadirlik göstərilməyib","Adsız",
+"Qiymət yüklənir...","Qiymət müvəqqəti əlçatan deyil","Steam qiyməti yoxdur","Qiymət yükləmə xətası",
+"Qiymət filtri hazırlanır...","Filtr üçün qiymətləri yükləmək mümkün olmadı: ",
+"Tapılan əşyalar: ","Etibarən ","Aşınma: "," · Float: ",
+"Bu nümayiş elanıdır. Real alış hələ qoşulmayıb.",
+"Son qiymət: ","Dəyişiklik: ","Nöqtələr: ","Steam tarixi qiymətləri · RUB · Məzənnə hər gün yenilənir",
+"RUB məzənnəsini almaq mümkün olmadı","Steam tarixi qiymətləri · USD",
+"Steam qiymət tarixçəsi yüklənir...","Steam ingilis adını müəyyən etmək mümkün olmadı.",
+"Sorğulanan Steam market_hash_name: ","Bu əşya üçün tarixçə hələ tapılmayıb.",
+"Seçilmiş dövr üçün saxlanmış nöqtələr yoxdur."," · Əşya history.json faylında yoxdur",
+"Valyuta məzənnəsini almaq mümkün olmadı","USD/RUB məzənnəsi yanlışdır",
+"Qiymət tarixçəsini yükləmək mümkün olmadı.","DƏQİQ XƏTA: ",
+"Mənbə: GitHub · Steam · Gündəlik qiymət tarixçəsi.","Ad: "," · Nöqtələr: "," · Dövr: ",
+"Steam · Yeniləndi: ","vaxt məlum deyil","Bu variant üçün Steam qiyməti yoxdur",
+"Yenidən yüklə","Qaçaqmal","Gizli","Məxfi","Qadağan olunmuş",
+"Hərbi keyfiyyət","Sənaye keyfiyyəti","Kütləvi istehlak","Zavoddan yeni",
+"Az işlənmiş","Sahə sınağından keçmiş","İşlənmiş","Döyüşdə bərkimiş",
+"Tapançalar","Tüfənglər","Bıçaqlar","Əlcəklər","Pulemyotlar","Ov tüfəngləri","Avtomatlar",
+"Stikerlər","Konteynerlər","Agentlər","Musiqi dəstləri","Yamaqlar","Qraffiti","Açarlar","Digər",
+"Rubl ilə minimum qiymət","Rubl ilə maksimum qiymət"
+],
+tk:[
+"Sazlamalar","Menýu","Interfeýs dili","Bu bölüm häzir işlenip düzülýär.","Skin katalogy",
+"Ýaraglar, pyçaklar, ellikler we beýleki CS2 zatlary","Gözleg: P90, AK-47, Asiimov...",
+"Islendik seýreklik","Islendik könelme","Ähli zatlar","Adaty","Ýadygärlik","Bahasy, aşakdan ₽","Bahasy, ýokarydan ₽",
+"Bahany arassala","CS2 katalogy ýüklenýär...","Ýene görkez","SkinTrade barada",
+"SkinTrade — CS2 jemgyýetiniň garaşsyz taslamasy. Katalog zatlaryň açyk maglumat bazasyny ulanýar. Aşakdaky synag bildirişleri satyjylaryň hakyky teklipleri däldir.",
+"Ýap ✕","Elýeterli könelme görnüşleri","Ýörite görnüşler","Float","Görnüş","Seýreklik","Könelme","Wariant",
+"Maglumat ýok","Steam bahasy","Baha ýüklenýär...","GitHub maglumatlary alynýar",
+"Zadyň adyny anyklap bolmady","Bu wariant üçin Steam bahasy ýok",
+"Steam bahasynyň taryhy","Taryhy maglumatlar, RUB","7 gün","30 gün","90 gün","1 ýyl",
+"Bahany we senäni görmek üçin grafige basyň","Baha taryhyny ýüklemek üçin skini saýlaň.",
+"Satyjylaryň teklipleri","Demo teklipler — satyn almak häzirlikçe elýeterli däl",
+"Satyn al","Maglumat ýok","Ady görkezilmedi","Seýrekligi görkezilmedi","Ady ýok",
+"Baha ýüklenýär...","Bahasy wagtlaýyn elýeterli däl","Steam bahasy ýok","Bahany ýüklemekde säwlik",
+"Baha süzgüji taýýarlanýar...","Süzgüç üçin bahalary ýükläp bolmady: ",
+"Tapyldy zatlar: ","Başlap ","Könelme: "," · Float: ",
+"Bu görkezme bildirişidir. Hakyky satyn almak entek birikdirilmedi.",
+"Soňky baha: ","Üýtgeşme: ","Nokatlar: ","Steam taryhy bahalary · RUB · Kurs her gün täzelenýär",
+"RUB kursuny alyp bolmady","Steam taryhy bahalary · USD",
+"Steam baha taryhy ýüklenýär...","Steam-iň iňlisçe adyny anyklap bolmady.",
+"Soralan Steam market_hash_name: ","Bu zat üçin taryh entek tapylmady.",
+"Saýlanan döwür üçin saklanan nokatlar ýok."," · Zat history.json faýlynda ýok",
+"Walýuta kursuny alyp bolmady","USD/RUB kursy nädogry",
+"Baha taryhyny ýükläp bolmady.","TAKYK ÝALŇYŞ: ",
+"Çeşme: GitHub · Steam · Gündelik baha taryhy.","Ady: "," · Nokatlar: "," · Döwür: ",
+"Steam · Täzelendi: ","wagty näbelli","Bu wariant üçin Steam bahasy ýok",
+"Gaýtadan ýükle","Kontrabanda","Gizlin","Gizlenen","Gadagan",
+"Harby hil","Senagat hili","Köpçülikleýin sarp ediş","Zawoddan täze",
+"Az könelen","Meýdan synagyndan geçen","Könelen","Söweşde taplanan",
+"Tapançalar","Tüpeňler","Pyçaklar","Ellikler","Pulemýotlar","Aw tüpeňleri","Awtomatlar",
+"Stikerler","Konteýnerler","Agentler","Saz toplumlary","Ýamalyklar","Graffiti","Açarlar","Beýleki",
+"Rubl boýunça iň pes baha","Rubl boýunça iň ýokary baha"
+],
+ro:[
+"Setări","Meniu","Limba interfeței","Secțiunea este în curs de dezvoltare.","Catalog de skinuri",
+"Arme, cuțite, mănuși și alte obiecte CS2","Căutare: P90, AK-47, Asiimov...",
+"Orice raritate","Orice grad de uzură","Toate obiectele","Obișnuit","Suvenir","Preț de la, ₽","Preț până la, ₽",
+"Resetează prețul","Se încarcă catalogul CS2...","Arată mai mult","Despre SkinTrade",
+"SkinTrade este un proiect independent al comunității CS2. Catalogul folosește o bază de date publică a obiectelor. Anunțurile demonstrative de mai jos nu sunt oferte reale ale vânzătorilor.",
+"Închide ✕","Variante de uzură disponibile","Variante speciale","Float","Tip","Raritate","Uzură","Variantă",
+"Nu există date","Preț Steam","Se încarcă prețul...","Se preiau datele de la GitHub",
+"Nu s-a putut identifica numele obiectului","Nu există preț Steam pentru această variantă",
+"Istoric preț Steam","Date istorice, RUB","7 zile","30 zile","90 zile","1 an",
+"Apasă pe grafic pentru a vedea prețul și data","Alege un skin pentru a încărca istoricul prețului.",
+"Ofertele vânzătorilor","Oferte demonstrative — cumpărarea nu este încă disponibilă",
+"Cumpără","Date lipsă","Numele nu este specificat","Raritatea nu este specificată","Fără nume",
+"Se încarcă prețul...","Prețul nu este disponibil momentan","Nu există preț Steam","Eroare la încărcarea prețului",
+"Se pregătește filtrul de preț...","Nu s-au putut încărca prețurile pentru filtru: ",
+"Obiecte găsite: ","De la ","Uzură: "," · Float: ",
+"Acesta este un anunț demonstrativ. Cumpărarea reală nu este încă activată.",
+"Ultimul preț: ","Modificare: ","Puncte: ","Prețuri istorice Steam · RUB · Cursul se actualizează zilnic",
+"Nu s-a putut obține cursul RUB","Prețuri istorice Steam · USD",
+"Se încarcă istoricul prețurilor Steam...","Nu s-a putut identifica denumirea Steam în engleză.",
+"Steam market_hash_name solicitat: ","Istoricul acestui obiect nu a fost găsit încă.",
+"Nu există puncte salvate pentru perioada selectată."," · Obiectul lipsește din history.json",
+"Nu s-a putut obține cursul valutar","Curs USD/RUB incorect",
+"Nu s-a putut încărca istoricul prețurilor.","EROARE EXACTĂ: ",
+"Sursă: GitHub · Steam · Istoricul zilnic al prețurilor.","Nume: "," · Puncte: "," · Perioadă: ",
+"Steam · Actualizat: ","ora necunoscută","Nu există preț Steam pentru această variantă",
+"Reîncarcă","Contrabandă","Secret","Clasificat","Interzis",
+"Calitate militară","Calitate industrială","Consum larg","Nou din fabrică",
+"Uzură minimă","Testat pe teren","Uzat","Uzură severă",
+"Pistoale","Puști","Cuțite","Mănuși","Mitralieră","Puști cu alice","Pistoale-mitralieră",
+"Abțibilduri","Containere","Agenți","Pachete muzicale","Insigne","Graffiti","Chei","Altele",
+"Preț minim în ruble","Preț maxim în ruble"
+],
+en:[
+"Settings","Menu","Interface language","This section is under development.","Skin Catalog",
+"Weapons, knives, gloves and other CS2 items","Search: P90, AK-47, Asiimov...",
+"Any rarity","Any wear","All items","Regular","Souvenir","Price from, ₽","Price to, ₽",
+"Reset price","Loading CS2 catalog...","Show more","About SkinTrade",
+"SkinTrade is an independent CS2 community project. The catalog uses an open item database. The demo listings below are not real seller offers.",
+"Close ✕","Available wear conditions","Special variants","Float","Type","Rarity","Wear","Variant",
+"No data","Steam price","Loading price...","Getting data from GitHub",
+"Could not determine item name","No Steam price for this variant",
+"Steam price history","Historical data, RUB","7 days","30 days","90 days","1 year",
+"Click the chart to see the price and date","Choose a skin to load its price history.",
+"Seller offers","Demo offers — purchasing is not available yet",
+"Buy","Data unavailable","Name not specified","Rarity not specified","Unnamed",
+"Loading price...","Price temporarily unavailable","No Steam price","Price loading error",
+"Preparing price filter...","Could not load prices for filter: ",
+"Items found: ","From ","Wear: "," · Float: ",
+"This is a demo listing. Real purchasing has not been enabled yet.",
+"Last price: ","Change: ","Points: ","Steam historical prices · RUB · Exchange rate updates daily",
+"Could not get RUB exchange rate","Steam historical prices · USD",
+"Loading Steam price history...","Could not determine the English Steam name.",
+"Requested Steam market_hash_name: ","History for this item has not been found yet.",
+"No saved points for the selected period."," · Item is missing from history.json",
+"Could not get exchange rate","Invalid USD/RUB exchange rate",
+"Could not load price history.","EXACT ERROR: ",
+"Source: GitHub · Steam · Daily price history.","Name: "," · Points: "," · Period: ",
+"Steam · Updated: ","time unknown","No Steam price for this variant",
+"Retry loading","Contraband","Covert","Classified","Restricted",
+"Mil-Spec","Industrial Grade","Consumer Grade","Factory New",
+"Minimal Wear","Field-Tested","Well-Worn","Battle-Scarred",
+"Pistols","Rifles","Knives","Gloves","Machineguns","Shotguns","SMGs",
+"Stickers","Containers","Agents","Music Kits","Patches","Graffiti","Keys","Other",
+"Minimum price in rubles","Maximum price in rubles"
+],
+zh:[
+"设置","菜单","界面语言","此部分正在开发中。","皮肤目录",
+"CS2 武器、刀具、手套及其他物品","搜索：P90、AK-47、渐变大理石",
+"任意稀有度","任意磨损","所有物品","普通","纪念品","最低价格，₽","最高价格，₽",
+"重置价格","正在加载 CS2 目录...","显示更多","关于 SkinTrade",
+"SkinTrade 是 CS2 社区的独立项目。目录使用公开的物品数据库。以下演示列表并非卖家的真实报价。",
+"关闭 ✕","可选磨损等级","特殊版本","Float","类型","稀有度","磨损","版本",
+"暂无数据","Steam 价格","正在加载价格...","正在从 GitHub 获取数据",
+"无法确定物品名称","此版本暂无 Steam 价格",
+"Steam 价格历史","历史数据，RUB","7 天","30 天","90 天","1 年",
+"点击图表查看价格和日期","选择一款皮肤以加载价格历史。",
+"卖家报价","演示报价 — 暂不支持购买",
+"购买","暂无数据","未提供名称","未提供稀有度","无名称",
+"正在加载价格...","价格暂不可用","暂无 Steam 价格","价格加载错误",
+"正在准备价格筛选...","无法加载筛选价格：",
+"找到的物品：","起价 ","磨损："," · Float: ",
+"这是演示列表，暂未启用真实购买。",
+"最新价格：","变化：","数据点：","Steam 历史价格 · RUB · 汇率每日更新",
+"无法获取 RUB 汇率","Steam 历史价格 · USD",
+"正在加载 Steam 价格历史...","无法确定 Steam 英文名称。",
+"请求的 Steam market_hash_name：","尚未找到此物品的历史记录。",
+"所选时间段没有保存的数据点。"," · history.json 中不存在该物品",
+"无法获取汇率","USD/RUB 汇率无效",
+"无法加载价格历史。","具体错误：",
+"来源：GitHub · Steam · 每日价格历史。","名称："," · 数据点："," · 时间段：",
+"Steam · 更新时间：","时间未知","此版本暂无 Steam 价格",
+"重新加载","违禁级","隐秘级","保密级","受限级",
+"军规级","工业级","消费级","崭新出厂",
+"略有磨损","久经沙场","破损不堪","战痕累累",
+"手枪","步枪","刀具","手套","机枪","霰弹枪","冲锋枪",
+"贴纸","容器","探员","音乐盒","布章","涂鸦","钥匙","其他",
+"卢布最低价格","卢布最高价格"
+],
+es:[
+"Configuración","Menú","Idioma de la interfaz","Esta sección está en desarrollo.","Catálogo de skins",
+"Armas, cuchillos, guantes y otros objetos de CS2","Buscar: P90, AK-47, Asiimov...",
+"Cualquier rareza","Cualquier desgaste","Todos los objetos","Normal","Conmemorativo","Precio desde, ₽","Precio hasta, ₽",
+"Restablecer precio","Cargando catálogo de CS2...","Mostrar más","Acerca de SkinTrade",
+"SkinTrade es un proyecto independiente de la comunidad de CS2. El catálogo utiliza una base de datos abierta de objetos. Los anuncios de demostración no son ofertas reales de vendedores.",
+"Cerrar ✕","Variantes de desgaste disponibles","Variantes especiales","Float","Tipo","Rareza","Desgaste","Variante",
+"Sin datos","Precio de Steam","Cargando precio...","Obteniendo datos de GitHub",
+"No se pudo determinar el nombre del objeto","No hay precio de Steam para esta variante",
+"Historial de precios de Steam","Datos históricos, RUB","7 días","30 días","90 días","1 año",
+"Pulsa el gráfico para ver el precio y la fecha","Elige una skin para cargar el historial de precios.",
+"Ofertas de vendedores","Ofertas de demostración — la compra aún no está disponible",
+"Comprar","Datos no disponibles","Nombre no especificado","Rareza no especificada","Sin nombre",
+"Cargando precio...","Precio no disponible temporalmente","Sin precio de Steam","Error al cargar el precio",
+"Preparando el filtro de precio...","No se pudieron cargar los precios para el filtro: ",
+"Objetos encontrados: ","Desde ","Desgaste: "," · Float: ",
+"Este es un anuncio de demostración. La compra real aún no está habilitada.",
+"Último precio: ","Cambio: ","Puntos: ","Precios históricos de Steam · RUB · El tipo de cambio se actualiza a diario",
+"No se pudo obtener el tipo de cambio RUB","Precios históricos de Steam · USD",
+"Cargando historial de precios de Steam...","No se pudo determinar el nombre en inglés de Steam.",
+"Steam market_hash_name solicitado: ","Aún no se ha encontrado el historial de este objeto.",
+"No hay puntos guardados para el período seleccionado."," · El objeto no está en history.json",
+"No se pudo obtener el tipo de cambio","Tipo de cambio USD/RUB no válido",
+"No se pudo cargar el historial de precios.","ERROR EXACTO: ",
+"Fuente: GitHub · Steam · Historial diario de precios.","Nombre: "," · Puntos: "," · Período: ",
+"Steam · Actualizado: ","hora desconocida","No hay precio de Steam para esta variante",
+"Reintentar carga","Contrabando","Encubierto","Clasificado","Restringido",
+"Militar","Industrial","De consumo","Recién fabricado",
+"Desgaste mínimo","Algo desgastado","Bastante desgastado","Deplorable",
+"Pistolas","Rifles","Cuchillos","Guantes","Ametralladoras","Escopetas","Subfusiles",
+"Pegatinas","Contenedores","Agentes","Kits de música","Parche","Grafitis","Llaves","Otros",
+"Precio mínimo en rublos","Precio máximo en rublos"
+],
+de:[
+"Einstellungen","Menü","Oberflächensprache","Dieser Bereich befindet sich noch in Entwicklung.","Skin-Katalog",
+"Waffen, Messer, Handschuhe und andere CS2-Gegenstände","Suche: P90, AK-47, Asiimov...",
+"Beliebige Seltenheit","Beliebiger Abnutzungsgrad","Alle Gegenstände","Normal","Souvenir","Preis ab, ₽","Preis bis, ₽",
+"Preis zurücksetzen","CS2-Katalog wird geladen...","Mehr anzeigen","Über SkinTrade",
+"SkinTrade ist ein unabhängiges Projekt der CS2-Community. Der Katalog verwendet eine offene Datenbank für Gegenstände. Die Demo-Angebote unten sind keine echten Verkäuferangebote.",
+"Schließen ✕","Verfügbare Abnutzungsgrade","Sondervarianten","Float","Typ","Seltenheit","Abnutzung","Variante",
+"Keine Daten","Steam-Preis","Preis wird geladen...","Daten von GitHub werden abgerufen",
+"Der Gegenstandsname konnte nicht ermittelt werden","Kein Steam-Preis für diese Variante",
+"Steam-Preisverlauf","Historische Daten, RUB","7 Tage","30 Tage","90 Tage","1 Jahr",
+"Klicke auf das Diagramm, um Preis und Datum zu sehen","Wähle einen Skin, um den Preisverlauf zu laden.",
+"Verkäuferangebote","Demo-Angebote — Kauf ist noch nicht verfügbar",
+"Kaufen","Keine Daten verfügbar","Name nicht angegeben","Seltenheit nicht angegeben","Ohne Namen",
+"Preis wird geladen...","Preis vorübergehend nicht verfügbar","Kein Steam-Preis","Fehler beim Laden des Preises",
+"Preisfilter wird vorbereitet...","Preise für den Filter konnten nicht geladen werden: ",
+"Gefundene Gegenstände: ","Ab ","Abnutzung: "," · Float: ",
+"Dies ist ein Demo-Angebot. Echte Käufe sind noch nicht aktiviert.",
+"Letzter Preis: ","Änderung: ","Datenpunkte: ","Steam-Preishistorie · RUB · Wechselkurs wird täglich aktualisiert",
+"RUB-Wechselkurs konnte nicht abgerufen werden","Steam-Preishistorie · USD",
+"Steam-Preisverlauf wird geladen...","Der englische Steam-Name konnte nicht ermittelt werden.",
+"Angefragter Steam market_hash_name: ","Für diesen Gegenstand wurde noch kein Verlauf gefunden.",
+"Für den ausgewählten Zeitraum gibt es keine gespeicherten Datenpunkte."," · Gegenstand fehlt in history.json",
+"Wechselkurs konnte nicht abgerufen werden","Ungültiger USD/RUB-Wechselkurs",
+"Preisverlauf konnte nicht geladen werden.","GENAUER FEHLER: ",
+"Quelle: GitHub · Steam · Täglicher Preisverlauf.","Name: "," · Datenpunkte: "," · Zeitraum: ",
+"Steam · Aktualisiert: ","Zeit unbekannt","Kein Steam-Preis für diese Variante",
+"Erneut laden","Schmuggelware","Verdeckt","Klassifiziert","Limitiert",
+"Militärstandard","Industriequalität","Gebrauchsqualität","Fabrikneu",
+"Leichte Gebrauchsspuren","Einsatzerprobt","Abgenutzt","Kampfspuren",
+" Pistolen","Gewehre","Messer","Handschuhe","Maschinengewehre","Schrotflinten","MPs",
+"Aufkleber","Behälter","Agenten","Musikpakete","Aufnäher","Graffiti","Schlüssel","Andere",
+"Mindestpreis in Rubel","Höchstpreis in Rubel"
+],
+fr:[
+"Paramètres","Menu","Langue de l’interface","Cette section est en cours de développement.","Catalogue de skins",
+"Armes, couteaux, gants et autres objets CS2","Rechercher : P90, AK-47, Asiimov...",
+"Toutes les raretés","Toute usure","Tous les objets","Standard","Souvenir","Prix à partir de, ₽","Prix jusqu’à, ₽",
+"Réinitialiser le prix","Chargement du catalogue CS2...","Afficher plus","À propos de SkinTrade",
+"SkinTrade est un projet indépendant de la communauté CS2. Le catalogue utilise une base de données ouverte d’objets. Les annonces de démonstration ci-dessous ne sont pas de vraies offres de vendeurs.",
+"Fermer ✕","Niveaux d’usure disponibles","Variantes spéciales","Float","Type","Rareté","Usure","Variante",
+"Aucune donnée","Prix Steam","Chargement du prix...","Récupération des données depuis GitHub",
+"Impossible de déterminer le nom de l’objet","Aucun prix Steam pour cette variante",
+"Historique des prix Steam","Données historiques, RUB","7 jours","30 jours","90 jours","1 an",
+"Cliquez sur le graphique pour voir le prix et la date","Choisissez un skin pour charger l’historique des prix.",
+"Offres des vendeurs","Offres de démonstration — achat pas encore disponible",
+"Acheter","Données indisponibles","Nom non renseigné","Rareté non renseignée","Sans nom",
+"Chargement du prix...","Prix temporairement indisponible","Aucun prix Steam","Erreur de chargement du prix",
+"Préparation du filtre de prix...","Impossible de charger les prix pour le filtre : ",
+"Objets trouvés : ","À partir de ","Usure : "," · Float : ",
+"Cette annonce est une démonstration. L’achat réel n’est pas encore activé.",
+"Dernier prix : ","Variation : ","Points : ","Prix historiques Steam · RUB · Le taux est mis à jour quotidiennement",
+"Impossible d’obtenir le taux RUB","Prix historiques Steam · USD",
+"Chargement de l’historique des prix Steam...","Impossible de déterminer le nom anglais Steam.",
+"Steam market_hash_name demandé : ","L’historique de cet objet n’a pas encore été trouvé.",
+"Aucun point enregistré pour la période sélectionnée."," · Objet absent de history.json",
+"Impossible d’obtenir le taux de change","Taux USD/RUB incorrect",
+"Impossible de charger l’historique des prix.","ERREUR EXACTE : ",
+"Source : GitHub · Steam · Historique quotidien des prix.","Nom : "," · Points : "," · Période : ",
+"Steam · Mis à jour : ","heure inconnue","Aucun prix Steam pour cette variante",
+"Réessayer le chargement","Contrebande","Secrète","Classifiée","Restreinte",
+"Qualité militaire","Qualité industrielle","Grand public","Neuve",
+"Très peu usée","Testée sur le terrain","Usée","Marquée par les combats",
+"Pistolets","Fusils","Couteaux","Gants","Mitrailleuses","Fusils à pompe","Mitraillettes",
+"Autocollants","Conteneurs","Agents","Kits musicaux","Écussons","Graffitis","Clés","Autres",
+"Prix minimum en roubles","Prix maximum en roubles"
+],
+pt:[
+"Definições","Menu","Idioma da interface","Esta secção está em desenvolvimento.","Catálogo de skins",
+"Armas, facas, luvas e outros itens de CS2","Pesquisar: P90, AK-47, Asiimov...",
+"Qualquer raridade","Qualquer desgaste","Todos os itens","Normal","Souvenir","Preço a partir de, ₽","Preço até, ₽",
+"Limpar preço","A carregar catálogo CS2...","Mostrar mais","Sobre a SkinTrade",
+"A SkinTrade é um projeto independente da comunidade CS2. O catálogo utiliza uma base de dados aberta de itens. Os anúncios de demonstração abaixo não são ofertas reais de vendedores.",
+"Fechar ✕","Condições de desgaste disponíveis","Variantes especiais","Float","Tipo","Raridade","Desgaste","Variante",
+"Sem dados","Preço Steam","A carregar preço...","A obter dados do GitHub",
+"Não foi possível determinar o nome do item","Não existe preço Steam para esta variante",
+"Histórico de preços Steam","Dados históricos, RUB","7 dias","30 dias","90 dias","1 ano",
+"Clique no gráfico para ver o preço e a data","Escolha uma skin para carregar o histórico de preços.",
+"Ofertas dos vendedores","Ofertas de demonstração — a compra ainda não está disponível",
+"Comprar","Dados indisponíveis","Nome não especificado","Raridade não especificada","Sem nome",
+"A carregar preço...","Preço temporariamente indisponível","Sem preço Steam","Erro ao carregar o preço",
+"A preparar o filtro de preço...","Não foi possível carregar os preços para o filtro: ",
+"Itens encontrados: ","A partir de ","Desgaste: "," · Float: ",
+"Este é um anúncio de demonstração. A compra real ainda não foi ativada.",
+"Último preço: ","Variação: ","Pontos: ","Preços históricos Steam · RUB · A taxa é atualizada diariamente",
+"Não foi possível obter a taxa RUB","Preços históricos Steam · USD",
+"A carregar o histórico de preços Steam...","Não foi possível determinar o nome inglês da Steam.",
+"Steam market_hash_name solicitado: ","O histórico deste item ainda não foi encontrado.",
+"Não existem pontos guardados para o período selecionado."," · O item não existe em history.json",
+"Não foi possível obter a taxa de câmbio","Taxa USD/RUB inválida",
+"Não foi possível carregar o histórico de preços.","ERRO EXATO: ",
+"Fonte: GitHub · Steam · Histórico diário de preços.","Nome: "," · Pontos: "," · Período: ",
+"Steam · Atualizado: ","hora desconhecida","Não existe preço Steam para esta variante",
+"Tentar carregar novamente","Contrabando","Oculto","Classificado","Restrito",
+"Uso militar","Industrial","Consumo","Nova de fábrica",
+"Pouco usada","Testada em campo","Usada","Veterana de guerra",
+"Pistolas","Espingardas","Facas","Luvas","Metralhadoras","Escopetas","Submetralhadoras",
+"Autocolantes","Contentores","Agentes","Kits de música","Emblemas","Grafítis","Chaves","Outros",
+"Preço mínimo em rublos","Preço máximo em rublos"
+]
+};
+const languageCodes=["be","kk","uz","ky","tg","hy","az","tk","ro","en","zh","es","de","fr","pt"];
+const dictionaries={ru:Object.fromEntries(i18nKeys.map(key=>[key,key]))};
+languageCodes.forEach(code=>{
+  const values=i18n[code];
+  if(!values||values.length!==i18nKeys.length)throw new Error("Incomplete translation dictionary: "+code+" ("+(values?.length||0)+"/"+i18nKeys.length+")");
+  dictionaries[code]=Object.fromEntries(i18nKeys.map((key,index)=>[key,values[index]]));
+});
+const reverseDictionaries={};
+Object.entries(dictionaries).forEach(([code,dictionary])=>{
+  reverseDictionaries[code]=Object.fromEntries(Object.entries(dictionary).map(([source,target])=>[target,source]));
+});
+let currentInterfaceLanguage="ru";
+function sourceText(value){
+  return reverseDictionaries[currentInterfaceLanguage]?.[value]||value;
+}
+function translateText(value){
+  const source=sourceText(value);
+  const dictionary=dictionaries[currentInterfaceLanguage]||dictionaries.ru;
+  if(dictionary[source]!==undefined)return dictionary[source];
+  const countMatch=source.match(/^Найдено предметов: (.+)$/);
+  if(countMatch)return dictionary["Найдено предметов: "]+countMatch[1];
+  const fromMatch=source.match(/^От (.+)$/);
+  if(fromMatch)return dictionary["От "]+fromMatch[1];
+  const wearFloatMatch=source.match(/^Износ: (.+?) · Float: (.+)$/);
+  if(wearFloatMatch)return dictionary["Износ: "]+translateText(wearFloatMatch[1])+" · Float: "+wearFloatMatch[2];
+  const steamUpdateMatch=source.match(/^Steam · Обновлено: (.+)$/);
+  if(steamUpdateMatch)return dictionary["Steam · Обновлено: "]+steamUpdateMatch[1];
+  const errorMatch=source.match(/^ТОЧНАЯ ОШИБКА: (.+)$/);
+  if(errorMatch)return dictionary["ТОЧНАЯ ОШИБКА: "]+errorMatch[1];
+  return source;
+}
+function translateTextNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE)return;
+  const raw=node.nodeValue;
+  const trimmed=raw.trim();
+  if(!trimmed)return;
+  const translated=translateText(trimmed);
+  if(translated!==trimmed){
+    const leading=raw.match(/^\\s*/)?.[0]||"";
+    const trailing=raw.match(/\\s*$/)?.[0]||"";
+    node.nodeValue=leading+translated+trailing;
+  }
+}
+function translateElementAttributes(root){
+  if(root.nodeType!==Node.ELEMENT_NODE)return;
+  ["placeholder","aria-label","alt","title"].forEach(attribute=>{
+    if(root.hasAttribute(attribute)){
+      const original=root.getAttribute(attribute);
+      const translated=translateText(original);
+      if(translated!==original)root.setAttribute(attribute,translated);
+    }
+  });
+}
+function translateSubtree(root){
+  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
+  if(root.nodeType!==Node.ELEMENT_NODE&&root.nodeType!==Node.DOCUMENT_NODE)return;
+  if(root.nodeType===Node.ELEMENT_NODE)translateElementAttributes(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while(node=walker.nextNode())translateTextNode(node);
+  if(root.nodeType===Node.ELEMENT_NODE)root.querySelectorAll("*").forEach(translateElementAttributes);
+}
+function applyInterfaceLanguage(language){
+  currentInterfaceLanguage=dictionaries[language]?language:"ru";
+  document.documentElement.lang=currentInterfaceLanguage==="ro"?"ro":currentInterfaceLanguage;
+  translateSubtree(document.documentElement);
+}
+languageSelect.addEventListener("change",()=>applyInterfaceLanguage(languageSelect.value));
+const localizationObserver=new MutationObserver(records=>{
+  records.forEach(record=>{
+    if(record.type==="characterData"){
+      translateTextNode(record.target);
+    }else{
+      record.addedNodes.forEach(node=>translateSubtree(node));
+    }
+  });
+});
+localizationObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+document.getElementById("settingsToggle");
 const menuToggle=document.getElementById("menuToggle");
 const settingsPanel=document.getElementById("settingsPanel");
 const menuPanel=document.getElementById("menuPanel");
