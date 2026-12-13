@@ -126,6 +126,14 @@ main{max-width:1300px;margin:auto;padding:30px 5%}h2{font-size:24px;margin:0 0 8
 .searchrow,.filters,.options{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 input,select{background:#171717;border:1px solid #49301e;color:white;padding:13px;border-radius:8px;font-size:14px}
 input{flex:1;min-width:170px}select{max-width:100%}button{cursor:pointer}
+.searchrow{display:flex;flex-wrap:nowrap;align-items:stretch}
+.searchrow input{flex:1 1 0;min-width:0;width:0}
+.searchrow select{flex:0 0 190px;width:190px}
+@media(max-width:650px){
+.searchrow{gap:8px}
+.searchrow select{flex-basis:145px;width:145px;padding:12px 9px;font-size:13px}
+.searchrow input{min-width:0;padding:12px 9px;font-size:13px}
+}
 .filter{padding:9px 13px;background:#1a1a1a;color:#ddd;border:1px solid #49301e;border-radius:8px}
 .filter.active,.filter:hover{background:#ff7900;color:#111}
 .check{display:flex;align-items:center;gap:7px;color:#bbb;font-size:13px}.check input{min-width:auto;accent-color:#ff7900}
