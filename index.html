@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SkinTrade — торговая площадка CS2</title>
 
 <style>
@@ -290,7 +290,7 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);
   width:calc(100% - 32px);max-width:520px;z-index:50;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-  padding:7px 10px;
+  padding:7px 10px calc(7px + env(safe-area-inset-bottom));
   background:#111116f5;border:1px solid #292932;border-radius:18px;
   box-shadow:0 6px 26px #000b;backdrop-filter:blur(14px)
 }
