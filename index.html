@@ -1084,8 +1084,37 @@ function drawHistory(points){
 
 
 let steamPriceRequestId = 0;
+let cachedSteamPrice = null;
 
+function renderCachedSteamPrice(){
+  if(!currentSkin || !cachedSteamPrice) return false;
 
+  const itemName=getMarketName(currentSkin);
+  if(itemName!==cachedSteamPrice.itemName) return false;
+
+  const priceValue=document.getElementById("steamPriceValue");
+  const priceNote=document.getElementById("steamPriceNote");
+  if(!priceValue || !priceNote) return false;
+
+  if(historyCurrency==="USD"){
+    priceValue.textContent="$"+cachedSteamPrice.ask.toFixed(2);
+  }else if(usdToRubRate){
+    priceValue.textContent=(cachedSteamPrice.ask*usdToRubRate).toLocaleString("ru-RU",{
+      maximumFractionDigits:2
+    })+" ₽";
+  }else{
+    return false;
+  }
+
+  priceNote.textContent=
+    "Steam · $"+cachedSteamPrice.ask.toFixed(2)+
+    " · Обновлено: "+
+    (cachedSteamPrice.updatedAt
+      ? new Date(cachedSteamPrice.updatedAt).toLocaleString("ru-RU")
+      : "время неизвестно");
+
+  return true;
+}
 
 async function loadSteamPrice(s){
   const requestId = ++steamPriceRequestId;
@@ -1115,10 +1144,17 @@ async function loadSteamPrice(s){
     const ask = Number(steam?.ask);
 
     if(!Number.isFinite(ask) || ask <= 0){
+      cachedSteamPrice = null;
       priceValue.textContent = "Нет данных";
       priceNote.textContent = "Для этого варианта нет цены Steam";
       return;
     }
+
+    cachedSteamPrice = {
+      itemName,
+      ask,
+      updatedAt:steam.updated_at || null
+    };
 
     if(historyCurrency === "USD"){
       priceValue.textContent = "$" + ask.toFixed(2);
@@ -1362,15 +1398,6 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
     const nextCurrency=button.dataset.currency;
     if(nextCurrency!=="RUB"&&nextCurrency!=="USD")return;
 
-    if(nextCurrency==="RUB"){
-      try{
-        await loadUsdRubRate();
-      }catch(error){
-        historyStatus.textContent="Не удалось переключить валюту: "+(error.message||error);
-        return;
-      }
-    }
-
     historyCurrency=nextCurrency;
 
     document.querySelectorAll(".currency-btn").forEach(b=>{
@@ -1385,7 +1412,18 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
     }
 
     if(currentSkin){
-      loadSteamPrice(currentSkin);
+      if(!renderCachedSteamPrice()){
+        if(historyCurrency==="RUB"&&!usdToRubRate&&cachedSteamPrice){
+          try{
+            await loadUsdRubRate();
+            renderCachedSteamPrice();
+          }catch(error){
+            historyStatus.textContent="Не удалось получить курс валют: "+(error.message||error);
+          }
+        }else if(!cachedSteamPrice||cachedSteamPrice.itemName!==getMarketName(currentSkin)){
+          loadSteamPrice(currentSkin);
+        }
+      }
     }
   });
 });
