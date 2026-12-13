@@ -59,8 +59,8 @@ function queryUrl(event) {
   return new URL(event.rawUrl || SITE + "/.netlify/functions/auth");
 }
 function xmlTag(xml, tag) {
-  const pattern = "<" + tag + ">([\\\\s\\\\S]*?)</" + tag + ">";
-  const cdata = "<" + tag + "><!\\\\[CDATA\\\\[([\\\\s\\\\S]*?)\\\\]\\\\]></" + tag + ">";
+  const pattern = "<" + tag + ">([\\s\\S]*?)</" + tag + ">";
+  const cdata = "<" + tag + "><!\\[CDATA\\[([\\s\\S]*?)\\]\\]></" + tag + ">";
   const m = xml.match(new RegExp(cdata)) || xml.match(new RegExp(pattern));
   return m ? m[1].trim().replace(/^<!\\[CDATA\\[|\\]\\]>$/g, "")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
