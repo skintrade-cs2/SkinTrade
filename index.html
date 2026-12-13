@@ -130,7 +130,7 @@ input{flex:1;min-width:170px}select{max-width:100%}button{cursor:pointer}
 .multi-filter-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;background:#171717;border:1px solid #49301e;border-radius:8px;color:#fff;font-size:14px;text-align:left}
 .multi-filter-trigger:hover,.multi-filter.open .multi-filter-trigger{border-color:#ff7900}
 .multi-filter-trigger span{color:#ff7900;font-size:18px}
-.multi-filter-menu{position:absolute;z-index:30;top:calc(100% + 7px);right:0;left:auto;width:max-content;min-width:100%;max-width:calc(100vw - 24px);max-height:100px;overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:7px;background:#111;border:1px solid #ff7900;border-radius:9px;box-shadow:0 10px 28px #000b}
+.multi-filter-menu{position:absolute;z-index:30;top:calc(100% + 7px);right:0;left:auto;width:max-content;min-width:100%;max-width:calc(100vw - 24px);max-height:min(320px,60vh);overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:7px;background:#111;border:1px solid #ff7900;border-radius:9px;box-shadow:0 10px 28px #000b}
 .multi-filter-menu[hidden]{display:none}
 .multi-filter-option{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;padding:10px 9px;border-radius:6px;color:var(--rarity-color,#eee);font-size:13px;white-space:nowrap;cursor:pointer}
 .multi-filter-option:hover{background:#24170f}
