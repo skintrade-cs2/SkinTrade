@@ -1070,45 +1070,51 @@ Object.entries(dictionaries).forEach(([code,dictionary])=>{
   reverseDictionaries[code]=Object.fromEntries(Object.entries(dictionary).map(([source,target])=>[target,source]));
 });
 let currentInterfaceLanguage="ru";
-function sourceText(value){
-  return reverseDictionaries[currentInterfaceLanguage]?.[value]||value;
-}
+const translatedTextState=new WeakMap();
+const translatedAttributeState=new WeakMap();
 function translateText(value){
-  const source=sourceText(value);
   const dictionary=dictionaries[currentInterfaceLanguage]||dictionaries.ru;
-  if(dictionary[source]!==undefined)return dictionary[source];
-  const countMatch=source.match(/^Найдено предметов: (.+)$/);
+  if(dictionary[value]!==undefined)return dictionary[value];
+  const countMatch=value.match(/^Найдено предметов: (.+)$/);
   if(countMatch)return dictionary["Найдено предметов: "]+countMatch[1];
-  const fromMatch=source.match(/^От (.+)$/);
+  const fromMatch=value.match(/^От (.+)$/);
   if(fromMatch)return dictionary["От "]+fromMatch[1];
-  const wearFloatMatch=source.match(/^Износ: (.+?) · Float: (.+)$/);
+  const wearFloatMatch=value.match(/^Износ: (.+?) · Float: (.+)$/);
   if(wearFloatMatch)return dictionary["Износ: "]+translateText(wearFloatMatch[1])+" · Float: "+wearFloatMatch[2];
-  const steamUpdateMatch=source.match(/^Steam · Обновлено: (.+)$/);
+  const steamUpdateMatch=value.match(/^Steam · Обновлено: (.+)$/);
   if(steamUpdateMatch)return dictionary["Steam · Обновлено: "]+steamUpdateMatch[1];
-  const errorMatch=source.match(/^ТОЧНАЯ ОШИБКА: (.+)$/);
+  const errorMatch=value.match(/^ТОЧНАЯ ОШИБКА: (.+)$/);
   if(errorMatch)return dictionary["ТОЧНАЯ ОШИБКА: "]+errorMatch[1];
-  return source;
+  return value;
 }
 function translateTextNode(node){
   if(!node||node.nodeType!==Node.TEXT_NODE)return;
   const raw=node.nodeValue;
-  const trimmed=raw.trim();
+  const previous=translatedTextState.get(node);
+  let source;
+  if(previous&&raw===previous.rendered)source=previous.source;
+  else source=raw;
+  const trimmed=source.trim();
   if(!trimmed)return;
   const translated=translateText(trimmed);
-  if(translated!==trimmed){
-    const leading=raw.match(/^\\s*/)?.[0]||"";
-    const trailing=raw.match(/\\s*$/)?.[0]||"";
-    node.nodeValue=leading+translated+trailing;
-  }
+  const leading=source.match(/^\\s*/)?.[0]||"";
+  const trailing=source.match(/\\s*$/)?.[0]||"";
+  const rendered=leading+translated+trailing;
+  translatedTextState.set(node,{source,rendered});
+  if(node.nodeValue!==rendered)node.nodeValue=rendered;
 }
 function translateElementAttributes(root){
   if(root.nodeType!==Node.ELEMENT_NODE)return;
   ["placeholder","aria-label","alt","title"].forEach(attribute=>{
-    if(root.hasAttribute(attribute)){
-      const original=root.getAttribute(attribute);
-      const translated=translateText(original);
-      if(translated!==original)root.setAttribute(attribute,translated);
-    }
+    if(!root.hasAttribute(attribute))return;
+    let states=translatedAttributeState.get(root);
+    if(!states){states={};translatedAttributeState.set(root,states);}
+    const raw=root.getAttribute(attribute);
+    const previous=states[attribute];
+    const source=previous&&raw===previous.rendered?previous.source:raw;
+    const rendered=translateText(source);
+    states[attribute]={source,rendered};
+    if(raw!==rendered)root.setAttribute(attribute,rendered);
   });
 }
 function translateSubtree(root){
@@ -1122,7 +1128,7 @@ function translateSubtree(root){
 }
 function applyInterfaceLanguage(language){
   currentInterfaceLanguage=dictionaries[language]?language:"ru";
-  document.documentElement.lang=currentInterfaceLanguage==="ro"?"ro":currentInterfaceLanguage;
+  document.documentElement.lang=currentInterfaceLanguage;
   translateSubtree(document.documentElement);
 }
 languageSelect.addEventListener("change",()=>applyInterfaceLanguage(languageSelect.value));
