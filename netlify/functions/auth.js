@@ -15,8 +15,8 @@ function json(statusCode, data, headers) {
 }
 function redirect(url, cookies) {
   return { statusCode: 302, headers: {
-    Location: url, "Cache-Control": "no-store", "Set-Cookie": cookies || []
-  }, body: "" };
+    Location: url, "Cache-Control": "no-store"
+  }, multiValueHeaders: { "Set-Cookie": cookies || [] }, body: "" };
 }
 function cookie(name, value, age) {
   return name + "=" + value + "; Path=/; Max-Age=" + age + "; HttpOnly; Secure; SameSite=Lax";
@@ -94,7 +94,7 @@ async function callback(event, url) {
   const clear = cookie(STATE, "", 0);
   const state = url.searchParams.get("state") || "";
   if (!state || !equal(state, getCookie(event, STATE))) {
-    return json(400, { error: "Проверка безопасности не пройдена. Начните вход заново." }, { "Set-Cookie": [clear] });
+    return Object.assign(json(400, { error: "Проверка безопасности не пройдена. Начните вход заново." }), { multiValueHeaders: { "Set-Cookie": [clear] } });
   }
   if (url.searchParams.get("openid.mode") === "cancel") {
     return redirect(SITE + "/?steam_login=cancelled", [clear]);
@@ -114,7 +114,7 @@ async function callback(event, url) {
     ["op_endpoint", "claimed_id", "identity", "return_to", "response_nonce"].every(x => signed.has(x)) &&
     Number.isFinite(nonceTime) && nonceTime <= Date.now() + 60000 && Date.now() - nonceTime <= 600000;
   if (!validStructure) {
-    return json(400, { error: "Steam вернул некорректный или просроченный ответ." }, { "Set-Cookie": [clear] });
+    return Object.assign(json(400, { error: "Steam вернул некорректный или просроченный ответ." }), { multiValueHeaders: { "Set-Cookie": [clear] } });
   }
   p.set("openid.mode", "check_authentication");
   const check = await fetch(OPENID, {
@@ -124,7 +124,7 @@ async function callback(event, url) {
   });
   const checkText = await check.text();
   if (!check.ok || !/is_valid:true/i.test(checkText)) {
-    return json(401, { error: "Steam не подтвердил авторизацию. Попробуйте ещё раз." }, { "Set-Cookie": [clear] });
+    return Object.assign(json(401, { error: "Steam не подтвердил авторизацию. Попробуйте ещё раз." }), { multiValueHeaders: { "Set-Cookie": [clear] } });
   }
   const token = makeSession(steamMatch[1]);
   return redirect(SITE + "/?steam_login=success", [
