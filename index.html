@@ -1097,8 +1097,8 @@ function translateTextNode(node){
   const trimmed=source.trim();
   if(!trimmed)return;
   const translated=translateText(trimmed);
-  const leading=source.match(/^\\s*/)?.[0]||"";
-  const trailing=source.match(/\\s*$/)?.[0]||"";
+  const leading=source.match(/^\s*/)?.[0]||"";
+  const trailing=source.match(/\s*$/)?.[0]||"";
   const rendered=leading+translated+trailing;
   translatedTextState.set(node,{source,rendered});
   if(node.nodeValue!==rendered)node.nodeValue=rendered;
