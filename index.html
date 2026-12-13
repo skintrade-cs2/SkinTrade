@@ -1176,12 +1176,16 @@ async function loadSteamPrice(s){
 
       if(requestId !== steamPriceRequestId) return;
 
-      const rubPrice = ask * rate;
+      if(historyCurrency !== "RUB"){
+        priceValue.textContent = "$" + ask.toFixed(2);
+      }else{
+        const rubPrice = ask * rate;
 
-      priceValue.textContent =
-        rubPrice.toLocaleString("ru-RU",{
-          maximumFractionDigits:2
-        }) + " ₽";
+        priceValue.textContent =
+          rubPrice.toLocaleString("ru-RU",{
+            maximumFractionDigits:2
+          }) + " ₽";
+      }
     }
 
     priceNote.textContent =
@@ -1360,6 +1364,7 @@ async function loadHistory(s,days){
         await loadUsdRubRate();
       }catch(error){
         historyCurrency="USD";
+        steamPriceRequestId++;
         historyDebug.textContent+=" · Не удалось получить курс RUB";
       }
     }
