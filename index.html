@@ -130,11 +130,11 @@ input{flex:1;min-width:170px}select{max-width:100%}button{cursor:pointer}
 .multi-filter-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;background:#171717;border:1px solid #49301e;border-radius:8px;color:#fff;font-size:14px;text-align:left}
 .multi-filter-trigger:hover,.multi-filter.open .multi-filter-trigger{border-color:#ff7900}
 .multi-filter-trigger span{color:#ff7900;font-size:18px}
-.multi-filter-menu{position:absolute;z-index:30;top:calc(100% + 7px);left:0;right:0;max-height:260px;overflow:auto;padding:7px;background:#111;border:1px solid #ff7900;border-radius:9px;box-shadow:0 10px 28px #000b}
+.multi-filter-menu{position:absolute;z-index:30;top:calc(100% + 7px);right:0;left:auto;width:max-content;min-width:100%;max-width:calc(100vw - 24px);max-height:100px;overflow-x:auto;overflow-y:hidden;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:7px;background:#111;border:1px solid #ff7900;border-radius:9px;box-shadow:0 10px 28px #000b}
 .multi-filter-menu[hidden]{display:none}
-.multi-filter-option{display:flex;align-items:center;gap:9px;padding:10px 9px;border-radius:6px;color:#eee;font-size:13px;cursor:pointer}
+.multi-filter-option{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;padding:10px 9px;border-radius:6px;color:var(--rarity-color,#eee);font-size:13px;white-space:nowrap;cursor:pointer}
 .multi-filter-option:hover{background:#24170f}
-.multi-filter-option input{flex:0 0 17px;width:17px;height:17px;min-width:17px;margin:0;accent-color:#ff7900}
+.multi-filter-option input{flex:0 0 16px;width:16px;height:16px;min-width:16px;margin:0;accent-color:var(--rarity-color,#ff7900)}
 @media(max-width:650px){.multi-filter{flex-basis:145px}.multi-filter-trigger{padding:12px 9px;font-size:13px}}
 .searchrow{display:flex;flex-wrap:nowrap;align-items:stretch}
 .searchrow input{flex:1 1 0;min-width:0;width:0}
@@ -1563,6 +1563,7 @@ function setupMultiFilter(id,options,selected,defaultLabel,onChange){
   options.forEach(option=>{
     const label=document.createElement("label");
     label.className="multi-filter-option";
+    if(id==="rarityFilter")label.style.setProperty("--rarity-color",option.color);
     const checkbox=document.createElement("input");
     checkbox.type="checkbox";
     checkbox.value=option.value;
@@ -1589,13 +1590,13 @@ function setupMultiFilter(id,options,selected,defaultLabel,onChange){
   });
 }
 setupMultiFilter("rarityFilter",[
-  {value:"Контрабандное",label:"Контрабандное"},
-  {value:"Тайное",label:"Тайное"},
-  {value:"Засекреченное",label:"Засекреченное"},
-  {value:"Запрещённое",label:"Запрещённое"},
-  {value:"Армейское качество",label:"Армейское качество"},
-  {value:"Промышленное качество",label:"Промышленное качество"},
-  {value:"Ширпотреб",label:"Ширпотреб"}
+  {value:"Контрабандное",label:"Контрабандное",color:"#E4AE39"}},
+  {value:"Тайное",label:"Тайное",color:"#EB4B4B"}},
+  {value:"Засекреченное",label:"Засекреченное",color:"#D32CE6"}},
+  {value:"Запрещённое",label:"Запрещённое",color:"#8847FF"}},
+  {value:"Армейское качество",label:"Армейское качество",color:"#4B69FF"}},
+  {value:"Промышленное качество",label:"Промышленное качество",color:"#5E98D9"}},
+  {value:"Ширпотреб",label:"Ширпотреб",color:"#B0C3D9"}}
 ],selectedRarities,"Любая редкость",updateCatalog);
 setupMultiFilter("wearFilter",[
   {value:"Factory New",label:"Прямо с завода"},
