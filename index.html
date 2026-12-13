@@ -2542,6 +2542,8 @@ bottomProfile.addEventListener("click",()=>{
   openSteamProfile();
 });
 
+const STEAM_AUTH_API="https://skintrade-steam-auth-layero-steam-auth.layero.app";
+const STEAM_TOKEN_KEY="skintrade_steam_session";
 const steamProfileModal=document.getElementById("steamProfileModal");
 const steamProfileStatus=document.getElementById("steamProfileStatus");
 const steamProfileDetails=document.getElementById("steamProfileDetails");
@@ -2549,15 +2551,27 @@ const steamLoginActions=document.getElementById("steamLoginActions");
 const steamInventoryStatus=document.getElementById("steamInventoryStatus");
 const steamInventoryGrid=document.getElementById("steamInventoryGrid");
 let steamProfileUrl="";
+function getSteamToken(){return localStorage.getItem(STEAM_TOKEN_KEY)||"";}
 function closeSteamProfile(){steamProfileModal.classList.remove("open");steamProfileModal.setAttribute("aria-hidden","true");}
 async function openSteamProfile(){
   steamProfileModal.classList.add("open");steamProfileModal.setAttribute("aria-hidden","false");
   steamProfileStatus.textContent="Проверяем вход через Steam...";
   steamProfileDetails.hidden=true;steamLoginActions.hidden=true;
+  const token=getSteamToken();
+  if(!token){
+    steamProfileStatus.textContent="Вы ещё не вошли в аккаунт Steam.";
+    steamLoginActions.hidden=false;
+    return;
+  }
   try{
-    const response=await fetch("/.netlify/functions/auth?action=me",{cache:"no-store"});
+    const response=await fetch(STEAM_AUTH_API+"/auth/me",{cache:"no-store",headers:{Authorization:"Bearer "+token}});
     const data=await response.json();
-    if(response.status===401){steamProfileStatus.textContent="Вы ещё не вошли в аккаунт Steam.";steamLoginActions.hidden=false;return;}
+    if(response.status===401){
+      localStorage.removeItem(STEAM_TOKEN_KEY);
+      steamProfileStatus.textContent="Сессия истекла. Войдите через Steam ещё раз.";
+      steamLoginActions.hidden=false;
+      return;
+    }
     if(!response.ok)throw new Error(data.error||"Не удалось загрузить профиль.");
     const p=data.profile||{};steamProfileUrl=p.profileUrl||"";
     document.getElementById("steamProfileName").textContent=p.personaName||"Steam пользователь";
@@ -2565,17 +2579,27 @@ async function openSteamProfile(){
     const avatar=document.getElementById("steamProfileAvatar");avatar.src=p.avatar||"";avatar.hidden=!p.avatar;
     steamProfileStatus.textContent="Вы вошли через Steam.";
     steamProfileDetails.hidden=false;
-  }catch(error){steamProfileStatus.textContent="Ошибка: "+(error.message||error);steamLoginActions.hidden=false;}
+  }catch(error){
+    steamProfileStatus.textContent="Ошибка: "+(error.message||error);
+    steamLoginActions.hidden=false;
+  }
 }
 document.getElementById("steamProfileClose").addEventListener("click",closeSteamProfile);
 steamProfileModal.addEventListener("click",event=>{if(event.target===steamProfileModal)closeSteamProfile();});
-document.getElementById("steamLoginButton").addEventListener("click",()=>{location.href="/.netlify/functions/auth?action=login";});
-document.getElementById("steamLogout").addEventListener("click",()=>{location.href="/.netlify/functions/auth?action=logout";});
+document.getElementById("steamLoginButton").addEventListener("click",()=>{location.href=STEAM_AUTH_API+"/auth/login";});
+document.getElementById("steamLogout").addEventListener("click",()=>{
+  localStorage.removeItem(STEAM_TOKEN_KEY);
+  steamProfileDetails.hidden=true;
+  steamInventoryGrid.replaceChildren();
+  steamInventoryStatus.textContent="";
+  steamProfileStatus.textContent="Вы вышли из аккаунта Steam.";
+  steamLoginActions.hidden=false;
+});
 document.getElementById("steamProfileLink").addEventListener("click",()=>{if(steamProfileUrl)window.open(steamProfileUrl,"_blank","noopener");});
 document.getElementById("steamInventoryLoad").addEventListener("click",async()=>{
   steamInventoryStatus.textContent="Загружаем инвентарь CS2...";steamInventoryGrid.replaceChildren();
   try{
-    const response=await fetch("/.netlify/functions/auth?action=inventory",{cache:"no-store"});
+    const response=await fetch(STEAM_AUTH_API+"/auth/inventory",{cache:"no-store",headers:{Authorization:"Bearer "+getSteamToken()}});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Не удалось загрузить инвентарь.");
     steamInventoryStatus.textContent="Предметов в инвентаре: "+data.total+". Показано: "+data.items.length+(data.hasMore?" (часть инвентаря)":"");
     const fragment=document.createDocumentFragment();
@@ -2590,12 +2614,32 @@ document.getElementById("steamInventoryLoad").addEventListener("click",async()=>
     if(data.hasMore)steamInventoryStatus.textContent+=" · Сейчас загружена первая часть; остальные предметы добавим следующим этапом.";
   }catch(error){steamInventoryStatus.textContent="Ошибка: "+(error.message||error);}
 });
-const steamQuery=new URLSearchParams(location.search);
-if(steamQuery.get("steam_login")==="success"||steamQuery.get("steam_logout")==="success"){
-  history.replaceState(null,"",location.pathname);
-  if(steamQuery.get("steam_login")==="success")openSteamProfile();
+async function handleSteamAuthReturn(){
+  const params=new URLSearchParams(location.hash.replace(/^#/,""));
+  const code=params.get("steam_auth_code");
+  const failed=params.get("steam_login")==="failed";
+  if(!code&&!failed)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  steamProfileModal.classList.add("open");steamProfileModal.setAttribute("aria-hidden","false");
+  steamProfileStatus.textContent=failed?"Steam не подтвердил вход. Попробуйте ещё раз.":"Завершаем вход через Steam...";
+  steamLoginActions.hidden=true;
+  if(failed){steamLoginActions.hidden=false;return;}
+  try{
+    const response=await fetch(STEAM_AUTH_API+"/auth/exchange",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.token)throw new Error(data.error||"Не удалось завершить авторизацию.");
+    localStorage.setItem(STEAM_TOKEN_KEY,data.token);
+    await openSteamProfile();
+  }catch(error){
+    steamProfileStatus.textContent="Ошибка входа: "+(error.message||error);
+    steamLoginActions.hidden=false;
+  }
 }
-
+handleSteamAuthReturn();
 loadSkins();
 </script>
 </body>
