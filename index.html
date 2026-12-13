@@ -299,23 +299,34 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   <section class="hero-placeholder" id="settingsPanel" aria-label="Настройки" hidden>
     <h3>Настройки</h3>
     <label class="language-setting" for="languageSelect">Язык интерфейса</label>
-    <select id="languageSelect" aria-label="Язык интерфейса">
-      <option value="ru">Русский</option>
-      <option value="be">Беларуская</option>
-      <option value="kk">Қазақша</option>
-      <option value="uz">O‘zbekcha</option>
-      <option value="ky">Кыргызча</option>
-      <option value="tg">Тоҷикӣ</option>
-      <option value="hy">Հայերեն</option>
-      <option value="az">Azərbaycanca</option>
-      <option value="tk">Türkmençe</option>
-      <option value="ro">Română (Молдова)</option>
-      <option value="en">English</option>
-      <option value="zh">简体中文</option>
-      <option value="es">Español</option>
-      <option value="de">Deutsch</option>
-      <option value="fr">Français</option>
-      <option value="pt">Português</option>
+    <div class="multi-filter language-filter" id="languageFilter">
+      <button class="multi-filter-trigger" id="languageTrigger" type="button" aria-expanded="false">
+        <span class="language-current"><span class="language-flag">🇷🇺</span><span>Русский</span></span><span>⌄</span>
+      </button>
+      <div class="multi-filter-menu language-menu" id="languageMenu" hidden>
+        <label class="multi-filter-option" data-language="ru"><input type="checkbox" checked><span class="language-flag">🇷🇺</span><span>Русский</span></label>
+        <label class="multi-filter-option" data-language="be"><input type="checkbox"><span class="language-flag">🇧🇾</span><span>Беларуская</span></label>
+        <label class="multi-filter-option" data-language="kk"><input type="checkbox"><span class="language-flag">🇰🇿</span><span>Қазақша</span></label>
+        <label class="multi-filter-option" data-language="uz"><input type="checkbox"><span class="language-flag">🇺🇿</span><span>O‘zbekcha</span></label>
+        <label class="multi-filter-option" data-language="ky"><input type="checkbox"><span class="language-flag">🇰🇬</span><span>Кыргызча</span></label>
+        <label class="multi-filter-option" data-language="tg"><input type="checkbox"><span class="language-flag">🇹🇯</span><span>Тоҷикӣ</span></label>
+        <label class="multi-filter-option" data-language="hy"><input type="checkbox"><span class="language-flag">🇦🇲</span><span>Հայերեն</span></label>
+        <label class="multi-filter-option" data-language="az"><input type="checkbox"><span class="language-flag">🇦🇿</span><span>Azərbaycanca</span></label>
+        <label class="multi-filter-option" data-language="tk"><input type="checkbox"><span class="language-flag">🇹🇲</span><span>Türkmençe</span></label>
+        <label class="multi-filter-option" data-language="ro"><input type="checkbox"><span class="language-flag">🇲🇩</span><span>Română (Молдова)</span></label>
+        <label class="multi-filter-option" data-language="en"><input type="checkbox"><span class="language-flag">🇬🇧</span><span>English</span></label>
+        <label class="multi-filter-option" data-language="zh"><input type="checkbox"><span class="language-flag">🇨🇳</span><span>简体中文</span></label>
+        <label class="multi-filter-option" data-language="es"><input type="checkbox"><span class="language-flag">🇪🇸</span><span>Español</span></label>
+        <label class="multi-filter-option" data-language="de"><input type="checkbox"><span class="language-flag">🇩🇪</span><span>Deutsch</span></label>
+        <label class="multi-filter-option" data-language="fr"><input type="checkbox"><span class="language-flag">🇫🇷</span><span>Français</span></label>
+        <label class="multi-filter-option" data-language="pt"><input type="checkbox"><span class="language-flag">🇵🇹</span><span>Português</span></label>
+      </div>
+    </div>
+    <select id="languageSelect" aria-label="Язык интерфейса" hidden>
+      <option value="ru">Русский</option><option value="be">Беларуская</option><option value="kk">Қазақша</option><option value="uz">O‘zbekcha</option>
+      <option value="ky">Кыргызча</option><option value="tg">Тоҷикӣ</option><option value="hy">Հայերեն</option><option value="az">Azərbaycanca</option>
+      <option value="tk">Türkmençe</option><option value="ro">Română (Молдова)</option><option value="en">English</option><option value="zh">简体中文</option>
+      <option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option>
     </select>
   </section>
   <section class="hero-placeholder" id="menuPanel" aria-label="Меню" hidden>
@@ -398,7 +409,14 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   font-size: 13px;
 }
 .language-setting{display:block;margin:4px 0 8px;color:#bbb;font-size:13px}
-#languageSelect{display:block;width:100%;max-width:none;padding:11px;background:#171717;border:1px solid #49301e;border-radius:8px;color:#fff;font-size:14px}
+#languageSelect[hidden]{display:none}
+.language-filter{width:100%;min-width:0;flex:auto}
+.language-filter .multi-filter-trigger{padding:11px}
+.language-current{display:flex;align-items:center;gap:8px}
+.language-flag{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;font-size:17px;line-height:1}
+.language-menu{left:0;right:0;width:100%;min-width:100%;max-height:min(300px,55vh)}
+.language-menu .multi-filter-option{gap:8px}
+.language-menu .multi-filter-option input{accent-color:#ff7900}
 
 @media(max-width:650px) {
   .hero-actions { top: 10px; right: 4%; gap: 8px; }
@@ -1131,7 +1149,43 @@ function applyInterfaceLanguage(language){
   document.documentElement.lang=currentInterfaceLanguage;
   translateSubtree(document.documentElement);
 }
-languageSelect.addEventListener("change",()=>applyInterfaceLanguage(languageSelect.value));
+const languageFilter=document.getElementById("languageFilter");
+const languageTrigger=document.getElementById("languageTrigger");
+const languageMenu=document.getElementById("languageMenu");
+function syncLanguageChoice(){
+  const selected=languageMenu.querySelector('[data-language="'+languageSelect.value+'"]');
+  languageMenu.querySelectorAll("[data-language]").forEach(option=>{
+    option.querySelector("input").checked=option===selected;
+  });
+  if(selected){
+    languageTrigger.querySelector(".language-current").innerHTML=selected.querySelector(".language-flag").outerHTML+"<span>"+selected.querySelectorAll("span")[1].textContent+"</span>";
+  }
+}
+languageTrigger.addEventListener("click",()=>{
+  const opening=languageMenu.hidden;
+  document.querySelectorAll(".multi-filter-menu").forEach(menu=>{
+    menu.hidden=true;menu.parentElement.classList.remove("open");
+    if(menu.previousElementSibling)menu.previousElementSibling.setAttribute("aria-expanded","false");
+  });
+  languageMenu.hidden=!opening;
+  languageFilter.classList.toggle("open",opening);
+  languageTrigger.setAttribute("aria-expanded",String(opening));
+});
+languageMenu.querySelectorAll("[data-language]").forEach(option=>{
+  option.addEventListener("click",()=>{
+    languageSelect.value=option.dataset.language;
+    applyInterfaceLanguage(languageSelect.value);
+    syncLanguageChoice();
+    languageMenu.hidden=true;
+    languageFilter.classList.remove("open");
+    languageTrigger.setAttribute("aria-expanded","false");
+  });
+});
+languageSelect.addEventListener("change",()=>{
+  applyInterfaceLanguage(languageSelect.value);
+  syncLanguageChoice();
+});
+syncLanguageChoice();
 const localizationObserver=new MutationObserver(records=>{
   records.forEach(record=>{
     if(record.type==="characterData"){
