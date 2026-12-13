@@ -1425,17 +1425,23 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
     }
 
     if(currentSkin){
-      if(!renderCachedSteamPrice()){
-        if(historyCurrency==="RUB"&&!usdToRubRate&&cachedSteamPrice){
-          try{
-            await loadUsdRubRate();
-            renderCachedSteamPrice();
-          }catch(error){
+      const priceRequestId=++steamPriceRequestId;
+
+      if(historyCurrency==="RUB"&&!usdToRubRate){
+        try{
+          await loadUsdRubRate();
+        }catch(error){
+          if(priceRequestId===steamPriceRequestId){
             historyStatus.textContent="Не удалось получить курс валют: "+(error.message||error);
           }
-        }else if(!cachedSteamPrice||cachedSteamPrice.itemName!==getMarketName(currentSkin)){
-          loadSteamPrice(currentSkin);
+          return;
         }
+      }
+
+      if(priceRequestId!==steamPriceRequestId)return;
+
+      if(!renderCachedSteamPrice()){
+        loadSteamPrice(currentSkin);
       }
     }
   });
