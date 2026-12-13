@@ -292,6 +292,18 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
     src="./00BCB2C2-18D0-4169-95F4-C981A5EC9155.png"
     alt="SkinTrade — торговая площадка CS2"
   >
+  <div class="hero-actions">
+    <button class="hero-icon-button" id="settingsToggle" type="button" aria-label="Настройки" aria-expanded="false">⚙</button>
+    <button class="hero-icon-button" id="menuToggle" type="button" aria-label="Меню" aria-expanded="false"><span class="hamburger-icon"><i></i><i></i><i></i></span></button>
+  </div>
+  <section class="hero-placeholder" id="settingsPanel" aria-label="Настройки" hidden>
+    <h3>Настройки</h3>
+    <p>Раздел пока в разработке.</p>
+  </section>
+  <section class="hero-placeholder" id="menuPanel" aria-label="Меню" hidden>
+    <h3>Меню</h3>
+    <p>Раздел пока в разработке.</p>
+  </section>
 </section>
 
 <style>
@@ -300,6 +312,76 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   width: 100%;
   overflow: hidden;
   background: #080b12;
+}
+.hero-actions {
+  position: absolute;
+  top: 18px;
+  right: 5%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #ffffff55;
+  border-radius: 9px;
+  background: #090909aa;
+  color: #fff;
+  font-size: 25px;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+}
+.hero-icon-button:hover,
+.hero-icon-button[aria-expanded="true"] {
+  border-color: #ff7900;
+  color: #ff7900;
+}
+.hamburger-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 21px;
+}
+.hamburger-icon i {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.hero-placeholder {
+  position: absolute;
+  top: 70px;
+  right: 5%;
+  z-index: 6;
+  width: min(260px, 90%);
+  padding: 17px;
+  border: 1px solid #ff7900;
+  border-radius: 11px;
+  background: #111f;
+  box-shadow: 0 10px 28px #000b;
+}
+.hero-placeholder[hidden] { display: none; }
+.hero-placeholder h3 {
+  margin: 0 0 9px;
+  color: #ff7900;
+  font-size: 16px;
+}
+.hero-placeholder p {
+  margin: 0;
+  color: #bbb;
+  font-size: 13px;
+}
+@media(max-width:650px) {
+  .hero-actions { top: 10px; right: 4%; gap: 8px; }
+  .hero-icon-button { width: 37px; height: 37px; font-size: 22px; }
+  .hero-placeholder { top: 57px; right: 4%; }
 }
 
 .hero-banner img {
@@ -422,6 +504,25 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
 </div>
 <footer>SkinTrade © 2026 · Независимый проект сообщества CS2</footer><script>
 "use strict";
+
+const settingsToggle=document.getElementById("settingsToggle");
+const menuToggle=document.getElementById("menuToggle");
+const settingsPanel=document.getElementById("settingsPanel");
+const menuPanel=document.getElementById("menuPanel");
+
+function toggleHeroPanel(panel,toggle,otherPanel,otherToggle){
+  const opening=panel.hidden;
+  otherPanel.hidden=true;
+  otherToggle.setAttribute("aria-expanded","false");
+  panel.hidden=!opening;
+  toggle.setAttribute("aria-expanded",String(opening));
+}
+settingsToggle.addEventListener("click",()=>{
+  toggleHeroPanel(settingsPanel,settingsToggle,menuPanel,menuToggle);
+});
+menuToggle.addEventListener("click",()=>{
+  toggleHeroPanel(menuPanel,menuToggle,settingsPanel,settingsToggle);
+});
 
 const API="https://cdn.jsdelivr.net/gh/skintrade-cs2/CSGO-API@main/public/api/ru/skins.json";
 const EN_API="https://cdn.jsdelivr.net/gh/skintrade-cs2/CSGO-API@main/public/api/en/skins.json";
