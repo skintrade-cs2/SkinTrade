@@ -1148,11 +1148,15 @@ function renderCachedSteamPrice(){
   const itemName=getMarketName(currentSkin);
   if(!itemName) return false;
 
+  // При смене износа/варианта сразу берём цену из уже загруженного файла.
   if(!cachedSteamPrice || cachedSteamPrice.itemName!==itemName){
     const steam=steamPricesData?.data?.[itemName]?.steam;
     const ask=Number(steam?.ask);
 
-    if(!Number.isFinite(ask) || ask<=0) return false;
+    if(!Number.isFinite(ask) || ask<=0){
+      cachedSteamPrice=null;
+      return false;
+    }
 
     cachedSteamPrice={
       itemName,
