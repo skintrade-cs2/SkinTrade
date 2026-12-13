@@ -1,104 +1,137 @@
-
-name: Test CS2 price history
+name: Update CS2 price history
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  test:
+  update:
+    name: Download one history batch
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Prepare 10 test skins
+      - name: Prepare next batch (500 skins)
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          mkdir -p data
+          mkdir -p data/history
 
           python - <<'PY'
           import json
-          from datetime import date, timedelta
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
 
           with open("data/prices.json", encoding="utf-8") as f:
               prices = json.load(f)
 
-          names = list(prices["data"].keys())[:10]
-
-          if not names:
+          items = list(prices.get("data", {}).keys())
+          if not items:
               raise SystemExit("No skins found in data/prices.json")
 
+          batch_size = 500
+          batch_count = (len(items) + batch_size - 1) // batch_size
+          run_number = int(os.environ["RUN_NUMBER"])
+          batch_index = (run_number - 1) % batch_count
+          batch = items[batch_index * batch_size:(batch_index + 1) * batch_size]
+
+          today = datetime.now(timezone.utc).date()
           request = {
-              "items": names,
+              "items": batch,
               "marketplace": "steam",
               "interval": "daily",
-              "from": (date.today() - timedelta(days=365)).isoformat(),
-              "to": date.today().isoformat()
+              "from": (today - timedelta(days=365)).isoformat(),
+              "to": today.isoformat()
           }
 
-          with open("data/history-request.json", "w", encoding="utf-8") as f:
-              json.dump(request, f, ensure_ascii=False)
+          Path("data/history-request.json").write_text(
+              json.dumps(request, ensure_ascii=False),
+              encoding="utf-8"
+          )
 
-          print("Test skins:", len(names))
-          for name in names:
-              print(name)
+          print(f"Total skins: {len(items)}")
+          print(f"Batch: {batch_index + 1}/{batch_count}")
+          print(f"Skins in this batch: {len(batch)}")
+          print(f"History period: {request['from']} — {request['to']}")
           PY
 
-      - name: Download history
+      - name: Download history from OpenSkin
         run: |
           curl --compressed -fLsS --retry 3 --retry-delay 5 \
+            --retry-all-errors --max-time 240 \
             "https://api.openskin.dev/v1/history/batch" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json" \
             --data-binary @data/history-request.json \
             -o data/history-response.json
 
-      - name: Save and measure history
+      - name: Validate and compress history shard
         run: |
           python - <<'PY'
+          import gzip
           import json
           from pathlib import Path
 
-          with open("data/history-response.json", encoding="utf-8") as f:
-              result = json.load(f)
-
+          request = json.loads(Path("data/history-request.json").read_text(encoding="utf-8"))
+          result = json.loads(Path("data/history-response.json").read_text(encoding="utf-8"))
           data = result.get("data")
 
-          if not isinstance(data, dict):
-              raise SystemExit("Unexpected API response: no data object")
+          if not isinstance(data, dict) or not data:
+              raise SystemExit("OpenSkin returned no history data")
 
-          compact = {"data": data}
+          requested = set(request["items"])
+          unexpected = set(data) - requested
+          if unexpected:
+              raise SystemExit("OpenSkin returned unexpected item names")
 
-          with open("data/history-test.json", "w", encoding="utf-8") as f:
-              json.dump(compact, f, ensure_ascii=False, separators=(",", ":"))
+          # Determine the shard number from the batch selected in the request.
+          prices = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
+          all_items = list(prices.get("data", {}).keys())
+          batch_index = all_items.index(request["items"][0]) // 500
+          shard_path = Path(f"data/history/part-{batch_index:03d}.json.gz")
 
-          points = sum(
-              len(values) for values in data.values()
-              if isinstance(values, list)
-          )
+          payload = json.dumps(
+              {"data": data},
+              ensure_ascii=False,
+              separators=(",", ":")
+          ).encode("utf-8")
 
-          print("Skins returned:", len(data))
-          print("History points:", points)
-          print("File size:", Path("data/history-test.json").stat().st_size, "bytes")
+          with shard_path.open("wb") as raw:
+              with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as compressed:
+                  compressed.write(payload)
+
+          points = sum(len(v) for v in data.values() if isinstance(v, list))
+          print(f"Items returned: {len(data)} / {len(request['items'])}")
+          print(f"History points: {points}")
+          print(f"Compressed shard size: {shard_path.stat().st_size} bytes")
+          print(f"Saved: {shard_path}")
 
           Path("data/history-request.json").unlink()
           Path("data/history-response.json").unlink()
           PY
 
-      - name: Save test result
+      - name: Commit history batch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/history-test.json
+          git add data/history/
 
           if git diff --cached --quiet; then
-            echo "No history changes to save"
+            echo "This batch has no new history changes"
             exit 0
           fi
 
-          git commit -m "Test CS2 price history"
+          git commit -m "Update CS2 history batch"
+          git pull --rebase origin main
           git push origin HEAD:main
