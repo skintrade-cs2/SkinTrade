@@ -1136,7 +1136,7 @@ const localizationObserver=new MutationObserver(records=>{
   });
 });
 localizationObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-document.getElementById("settingsToggle");
+const settingsToggle=document.getElementById("settingsToggle");
 const menuToggle=document.getElementById("menuToggle");
 const settingsPanel=document.getElementById("settingsPanel");
 const menuPanel=document.getElementById("menuPanel");
