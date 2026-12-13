@@ -892,6 +892,35 @@ function updateHistoryCurrencyLabel(){
   }
 }
 
+function updateHistorySummary(points){
+  if(!historySummary) return;
+
+  if(!Array.isArray(points) || points.length===0){
+    historySummary.innerHTML="";
+    return;
+  }
+
+  const firstPrice=Number(points[0].price);
+  const lastPrice=Number(points[points.length-1].price);
+
+  let changeText="—";
+
+  if(Number.isFinite(firstPrice) && firstPrice!==0 && Number.isFinite(lastPrice)){
+    const change=((lastPrice-firstPrice)/firstPrice)*100;
+    changeText=(change>0?"+":"")+change.toFixed(2)+"%";
+  }
+
+  const lastPriceText=Number.isFinite(lastPrice)
+    ? formatHistoryPrice(lastPrice)
+    : "Нет данных";
+
+  historySummary.innerHTML=
+    'Последняя цена: <strong>'+lastPriceText+
+    '</strong><span>Изменение: <strong>'+changeText+
+    '</strong></span><span>Точек: <strong>'+points.length+
+    '</strong></span>';
+}
+
 function drawHistory(points){
   currentHistoryPoints = points;
 
