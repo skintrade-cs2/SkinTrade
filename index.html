@@ -1087,6 +1087,32 @@ function drawHistory(points){
 let steamPriceRequestId = 0;
 let cachedSteamPrice = null;
 
+function renderSteamPriceDisplay(itemName,ask,updatedAt){
+  const priceValue=document.getElementById("steamPriceValue");
+  const priceNote=document.getElementById("steamPriceNote");
+  if(!priceValue || !priceNote) return false;
+
+  if(!Number.isFinite(ask) || ask<=0) return false;
+
+  if(historyCurrency==="USD"){
+    priceValue.textContent="$"+ask.toFixed(2);
+  }else if(historyCurrency==="RUB" && usdToRubRate){
+    priceValue.textContent=(ask*usdToRubRate).toLocaleString("ru-RU",{
+      maximumFractionDigits:2
+    })+" ₽";
+  }else{
+    return false;
+  }
+
+  priceNote.textContent=
+    "Steam · Обновлено: "+
+    (updatedAt
+      ? new Date(updatedAt).toLocaleString("ru-RU")
+      : "время неизвестно");
+
+  return true;
+}
+
 function renderCachedSteamPrice(){
   if(!currentSkin) return false;
 
@@ -1106,28 +1132,11 @@ function renderCachedSteamPrice(){
     };
   }
 
-  const priceValue=document.getElementById("steamPriceValue");
-  const priceNote=document.getElementById("steamPriceNote");
-  if(!priceValue || !priceNote) return false;
-
-  if(historyCurrency==="USD"){
-    priceValue.textContent="$"+cachedSteamPrice.ask.toFixed(2);
-  }else if(usdToRubRate){
-    priceValue.textContent=(cachedSteamPrice.ask*usdToRubRate).toLocaleString("ru-RU",{
-      maximumFractionDigits:2
-    })+" ₽";
-  }else{
-    return false;
-  }
-
-  priceNote.textContent=
-    "Steam · $"+cachedSteamPrice.ask.toFixed(2)+
-    " · Обновлено: "+
-    (cachedSteamPrice.updatedAt
-      ? new Date(cachedSteamPrice.updatedAt).toLocaleString("ru-RU")
-      : "время неизвестно");
-
-  return true;
+  return renderSteamPriceDisplay(
+    cachedSteamPrice.itemName,
+    cachedSteamPrice.ask,
+    cachedSteamPrice.updatedAt
+  );
 }
 
 async function loadSteamPrice(s){
@@ -1157,7 +1166,7 @@ async function loadSteamPrice(s){
     const steam = item?.steam;
     const ask = Number(steam?.ask);
 
-    if(!Number.isFinite(ask) || ask <= 0){
+    if(!Number.isFinite(ask) || ask<=0){
       cachedSteamPrice = null;
       priceValue.textContent = "Нет данных";
       priceNote.textContent = "Для этого варианта нет цены Steam";
@@ -1170,32 +1179,19 @@ async function loadSteamPrice(s){
       updatedAt:steam.updated_at || null
     };
 
-    if(historyCurrency === "USD"){
-      priceValue.textContent = "$" + ask.toFixed(2);
-    }else{
-      const rate = await loadUsdRubRate();
-
+    if(historyCurrency==="RUB" && !usdToRubRate){
+      await loadUsdRubRate();
       if(requestId !== steamPriceRequestId) return;
-
-      if(historyCurrency !== "RUB"){
-        priceValue.textContent = "$" + ask.toFixed(2);
-      }else{
-        const rubPrice = ask * rate;
-
-        priceValue.textContent =
-          rubPrice.toLocaleString("ru-RU",{
-            maximumFractionDigits:2
-          }) + " ₽";
-      }
     }
 
-    priceNote.textContent =
-      "Steam · $" + ask.toFixed(2) +
-      " · Обновлено: " +
-      (steam.updated_at
-        ? new Date(steam.updated_at).toLocaleString("ru-RU")
-        : "время неизвестно");
+    if(requestId !== steamPriceRequestId) return;
 
+    if(!renderSteamPriceDisplay(itemName,ask,steam.updated_at || null)){
+      priceValue.textContent = "Нет данных";
+      priceNote.textContent = historyCurrency==="RUB"
+        ? "Не удалось получить курс USD/RUB"
+        : "Не удалось отобразить цену Steam";
+    }
   }catch(error){
     if(requestId !== steamPriceRequestId) return;
 
@@ -1204,7 +1200,6 @@ async function loadSteamPrice(s){
       "Ошибка: " + (error.message || String(error));
   }
 }
-
 function getMarketName(s){
   const base =
     s.market_hash_name ||
