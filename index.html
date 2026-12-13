@@ -127,6 +127,11 @@ main{max-width:1300px;margin:auto;padding:30px 5%}h2{font-size:24px;margin:0 0 8
 input,select{background:#171717;border:1px solid #49301e;color:white;padding:13px;border-radius:8px;font-size:14px}
 input{flex:1;min-width:170px}select{max-width:100%}button{cursor:pointer}
 .multi-filter{position:relative;flex:0 0 190px;min-width:0}
+.selection-filters{display:flex;gap:10px;flex-wrap:nowrap;margin:18px 0}
+.selection-filters .multi-filter{flex:1 1 0;min-width:0}
+.variant-filters{display:flex;flex-wrap:nowrap;align-items:center;gap:18px;margin:18px 0}
+.variant-filters .check{white-space:nowrap}
+.check input{flex:0 0 16px;width:16px;height:16px;margin:0}
 .multi-filter-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;background:#171717;border:1px solid #49301e;border-radius:8px;color:#fff;font-size:14px;text-align:left}
 .multi-filter-trigger:hover,.multi-filter.open .multi-filter-trigger{border-color:#ff7900}
 .multi-filter-trigger span{color:#ff7900;font-size:18px}
@@ -309,18 +314,21 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   <p class="muted">Оружие, ножи, перчатки и другие предметы CS2</p>
   <div class="searchrow">
     <input id="search" placeholder="Поиск: P90, AK-47, Азимов..." type="search">
+  </div>
+  <div class="filters selection-filters">
     <div class="multi-filter" id="rarityFilter"><button class="multi-filter-trigger" type="button" aria-expanded="false">Любая редкость <span>⌄</span></button><div class="multi-filter-menu" hidden></div></div>
+    <div class="multi-filter" id="wearFilter"><button class="multi-filter-trigger" type="button" aria-expanded="false">Любой износ <span>⌄</span></button><div class="multi-filter-menu" hidden></div></div>
   </div>
   <div class="filters" id="categories"><button class="filter active" data-category="all">Все предметы</button></div>
+  <div class="options variant-filters">
+    <label class="check"><input type="checkbox" id="normal"> Обычный</label>
+    <label class="check"><input type="checkbox" id="stattrak"> StatTrak™</label>
+    <label class="check"><input type="checkbox" id="souvenir"> Памятный</label>
+  </div>
   <div class="filters advanced-filters">
     <input id="priceMin" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена от, ₽" aria-label="Минимальная цена в рублях">
     <input id="priceMax" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена до, ₽" aria-label="Максимальная цена в рублях">
     <button class="filter" id="resetPrice" type="button">Сбросить цену</button>
-  </div>
-  <div class="options">
-    <label class="check"><input type="checkbox" id="stattrak"> Только StatTrak</label>
-    <label class="check"><input type="checkbox" id="souvenir"> Только памятные</label>
-    <div class="multi-filter" id="wearFilter"><button class="multi-filter-trigger" type="button" aria-expanded="false">Любой износ <span>⌄</span></button><div class="multi-filter-menu" hidden></div></div>
   </div>
   <div class="status" id="status">Загружаем каталог CS2...</div>
   <div class="grid" id="grid"></div>
@@ -424,6 +432,7 @@ const statusBox=document.getElementById("status");
 const search=document.getElementById("search");
 const selectedWears=new Set();
 const selectedRarities=new Set();
+const normal=document.getElementById("normal");
 const stattrak=document.getElementById("stattrak");
 const souvenir=document.getElementById("souvenir");
 const more=document.getElementById("more");
@@ -738,8 +747,11 @@ async function updateCatalog(){
     if(q&&!hay.includes(q))return false;
     if(selectedCategory!=="all"&&s.category?.name!==selectedCategory)return false;
     if(selectedRarities.size>0&&!selectedRarities.has(s.rarity?.name))return false;
-    if(stattrak.checked&&!s.stattrak)return false;
-    if(souvenir.checked&&!s.souvenir)return false;
+    const typeFilterActive=normal.checked||stattrak.checked||souvenir.checked;
+    if(typeFilterActive){
+      const isNormal=!s.stattrak&&!s.souvenir;
+      if(!(normal.checked&&isNormal)&&!(stattrak.checked&&s.stattrak)&&!(souvenir.checked&&s.souvenir))return false;
+    }
     if(selectedWears.size>0&&!(s.wears||[]).some(w=>selectedWears.has(w.name)))return false;
 
     if(hasPriceFilter){
@@ -1556,6 +1568,7 @@ async function loadSkins(){
 }
 
 search.addEventListener("input",updateCatalog);
+normal.addEventListener("change",updateCatalog);
 stattrak.addEventListener("change",updateCatalog);
 souvenir.addEventListener("change",updateCatalog);
 function setupMultiFilter(id,options,selected,defaultLabel,onChange){
