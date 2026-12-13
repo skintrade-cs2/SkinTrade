@@ -1282,6 +1282,7 @@ function getMarketName(s){
 
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
+  const currencyAtStart=historyCurrency;
 
   document.querySelector(".history-error")?.remove();
   historyStatus.textContent="Загружаем историю цен Steam...";
@@ -1373,6 +1374,13 @@ async function loadHistory(s,days){
     });
 
     updateHistoryCurrencyLabel();
+
+    if(currentSkin===s&&historyCurrency!==currencyAtStart){
+      if(!renderCachedSteamPrice()){
+        loadSteamPrice(s);
+      }
+    }
+
     drawHistory(points);
     updateHistorySummary(points);
 
