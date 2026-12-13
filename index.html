@@ -1087,10 +1087,23 @@ let steamPriceRequestId = 0;
 let cachedSteamPrice = null;
 
 function renderCachedSteamPrice(){
-  if(!currentSkin || !cachedSteamPrice) return false;
+  if(!currentSkin) return false;
 
   const itemName=getMarketName(currentSkin);
-  if(itemName!==cachedSteamPrice.itemName) return false;
+  if(!itemName) return false;
+
+  if(!cachedSteamPrice || cachedSteamPrice.itemName!==itemName){
+    const steam=steamPricesData?.data?.[itemName]?.steam;
+    const ask=Number(steam?.ask);
+
+    if(!Number.isFinite(ask) || ask<=0) return false;
+
+    cachedSteamPrice={
+      itemName,
+      ask,
+      updatedAt:steam.updated_at || null
+    };
+  }
 
   const priceValue=document.getElementById("steamPriceValue");
   const priceNote=document.getElementById("steamPriceNote");
