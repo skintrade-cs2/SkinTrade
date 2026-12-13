@@ -835,6 +835,7 @@ function clearChart(){
 let historyCurrency = "RUB";
 let usdToRubRate = null;
 let currentHistoryPoints = [];
+let currencySelectionRequestId = 0;
 
 
 async function loadUsdRubRate(){
@@ -1287,6 +1288,7 @@ function getMarketName(s){
 async function loadHistory(s,days){
   const requestId=++historyRequestId;
   const currencyAtStart=historyCurrency;
+  const currencySelectionAtStart=currencySelectionRequestId;
 
   document.querySelector(".history-error")?.remove();
   historyStatus.textContent="Загружаем историю цен Steam...";
@@ -1363,9 +1365,15 @@ async function loadHistory(s,days){
       try{
         await loadUsdRubRate();
       }catch(error){
-        historyCurrency="USD";
-        steamPriceRequestId++;
-        historyDebug.textContent+=" · Не удалось получить курс RUB";
+        if(
+          requestId===historyRequestId &&
+          currencySelectionAtStart===currencySelectionRequestId &&
+          historyCurrency==="RUB"
+        ){
+          historyCurrency="USD";
+          steamPriceRequestId++;
+          historyDebug.textContent+=" · Не удалось получить курс RUB";
+        }
       }
     }
 
@@ -1424,6 +1432,7 @@ document.querySelectorAll(".currency-btn").forEach(button=>{
     const nextCurrency=button.dataset.currency;
     if(nextCurrency!=="RUB"&&nextCurrency!=="USD")return;
 
+    currencySelectionRequestId++;
     historyCurrency=nextCurrency;
 
     document.querySelectorAll(".currency-btn").forEach(b=>{
