@@ -288,10 +288,7 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
   <h2>Каталог скинов</h2>
   <p class="muted">Оружие, ножи, перчатки и другие предметы CS2</p>
   <div class="searchrow">
-    <select id="sort"><option value="name">По названию</option><option value="rarity">По редкости</option></select>
-  </div>
-  <div class="filters" id="categories"><button class="filter active" data-category="all">Все предметы</button></div>
-  <div class="filters advanced-filters">
+    <input id="search" placeholder="Поиск: P90, AK-47, Азимов..." type="search">
     <select id="rarity" aria-label="Фильтр по редкости">
       <option value="all">Любая редкость</option>
       <option value="Контрабандное">Контрабандное</option>
@@ -302,6 +299,9 @@ header{padding:14px 5%}nav{width:100%;justify-content:space-between}
       <option value="Промышленное качество">Промышленное качество</option>
       <option value="Ширпотреб">Ширпотреб</option>
     </select>
+  </div>
+  <div class="filters" id="categories"><button class="filter active" data-category="all">Все предметы</button></div>
+  <div class="filters advanced-filters">
     <input id="priceMin" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена от, ₽" aria-label="Минимальная цена в рублях">
     <input id="priceMax" type="number" min="0" step="1" inputmode="decimal" placeholder="Цена до, ₽" aria-label="Максимальная цена в рублях">
     <button class="filter" id="resetPrice" type="button">Сбросить цену</button>
@@ -417,7 +417,7 @@ const PRICES_API="https://skintrade-cs2.github.io/SkinTrade/data/prices.json";
 const RATE_API="https://skintrade-cs2.github.io/SkinTrade/data/rate.json";
 const grid=document.getElementById("grid");
 const statusBox=document.getElementById("status");
-const sort=document.getElementById("sort");
+const search=document.getElementById("search");
 const wear=document.getElementById("wear");
 const stattrak=document.getElementById("stattrak");
 const souvenir=document.getElementById("souvenir");
@@ -705,6 +705,7 @@ let catalogFilterRequestId=0;
 
 async function updateCatalog(){
   const requestId=++catalogFilterRequestId;
+  const q=normalize(search.value);
   const rarityFilter=document.getElementById("rarity").value;
   const minPriceValue=document.getElementById("priceMin").value;
   const maxPriceValue=document.getElementById("priceMax").value;
@@ -729,6 +730,8 @@ async function updateCatalog(){
   const maxPrice=maxPriceValue===""?null:Number(maxPriceValue);
 
   filtered=skins.filter(s=>{
+    const hay=[s.name,s.market_hash_name,s.weapon?.name,s.pattern?.name,s.category?.name,s.rarity?.name].join(" ").toLowerCase();
+    if(q&&!hay.includes(q))return false;
     if(selectedCategory!=="all"&&s.category?.name!==selectedCategory)return false;
     if(rarityFilter!=="all"&&s.rarity?.name!==rarityFilter)return false;
     if(stattrak.checked&&!s.stattrak)return false;
@@ -745,8 +748,6 @@ async function updateCatalog(){
     return true;
   });
 
-  if(sort.value==="name")filtered.sort((a,b)=>(a.name||"").localeCompare(b.name||"","ru"));
-  else filtered.sort((a,b)=>(a.rarity?.name||"").localeCompare(b.rarity?.name||"","ru"));
   visibleCount=40;
   render();
 }
@@ -1550,7 +1551,7 @@ async function loadSkins(){
   }
 }
 
-sort.addEventListener("change",updateCatalog);
+search.addEventListener("input",updateCatalog);
 wear.addEventListener("change",updateCatalog);
 stattrak.addEventListener("change",updateCatalog);
 souvenir.addEventListener("change",updateCatalog);
