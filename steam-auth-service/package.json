@@ -1,0 +1,13 @@
+{
+  "name": "skintrade-steam-auth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Steam OpenID authentication API for SkinTrade",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
